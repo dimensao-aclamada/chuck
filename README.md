@@ -4,27 +4,29 @@
 
 Chuck is a standalone Python library and CLI that sits between raw project files and whatever consumes them — LLMs, agents, pipelines, humans. It ingests files, tracks changes, and produces clean, token-aware context digests in markdown, XML, or JSON.
 
-Chuck is not a framework. Chuck is not tied to any LLM or IDE. Think of it like `.gitignore` — a simple standard anyone can adopt.
+Chuck is not a framework. No daemon, no server, no background process. Think of it like `.gitignore` — a simple standard anyone can adopt.
 
 ```bash
 pip install chuck
 
 chuck init
-chuck add src "src/**/*.py"
-chuck snap src
-chuck digest src | claude "review this code for security issues"
+chuck snap | claude "review this codebase"
+
+# ... make changes ...
+
+chuck patch | claude "fix the bug in auth.py"
 ```
 
 ---
 
 ## Why Chuck
 
-Every AI-assisted workflow has the same bottleneck: context. Agents need to know what files exist, what changed, what matters, and how much fits in their window. Every tool solves this differently. Chuck is the standard.
+Every AI-assisted workflow has the same bottleneck: context. Agents need to know what files exist, what changed, what matters, and how much fits in their window. Chuck is the standard.
 
 - **Agnostic.** No dependency on Claude, GPT, Ollama, Cursor, or any specific tool.
 - **Standalone.** `pip install chuck`. No daemon, no server, no background process.
+- **Two speeds.** `snap` for full baseline, `patch` for delta. The model always gets the right amount of context.
 - **Persistent by convention.** State lives in `.chuck/` at the project root. Delete it and Chuck starts fresh. Commit it and your team shares context state.
-- **Honest about limits.** Chuck counts tokens, chunks when content exceeds a budget, and tells you what it excluded and why.
 
 ---
 
@@ -42,14 +44,67 @@ pip install "chuck[tiktoken]"  # For accurate token counting with cl100k_base
 
 ---
 
+## Core Workflow
+
+Chuck uses a two-speed model:
+
+- **`snap`** — full baseline. Saves the current state and emits full context to stdout. Use after significant changes.
+- **`patch`** — partial delta. Emits only what changed since the last snap, without moving the baseline. Use for small iterative changes before prompting a model.
+
+```bash
+# First time — model gets the full picture
+chuck snap | claude "review this codebase"
+
+# Small changes — model gets only the delta
+chuck patch | claude "fix the bug in auth.py"
+
+# Silent snap for git hooks / CI
+chuck snap --quiet
+```
+
+---
+
 ## Concepts
 
 | Concept | Description |
 |---------|-------------|
-| **Context** | A named collection of files Chuck tracks. Defined by glob patterns. |
-| **Snapshot** | A point-in-time record of a context's file hashes and metadata. |
+| **Instance** | A directory tracked by Chuck. Created with `chuck init`. |
+| **Snap** | Full baseline snapshot. Saves state and emits complete context. |
+| **Patch** | Delta since the last snap. Emits only what changed; baseline unchanged. |
 | **Chunk** | A section of content sized to fit within a token budget. |
-| **Digest** | Chuck's primary output — structured text ready to pass to an LLM or write to a file. |
+
+---
+
+## The Git Mental Model
+
+**The directory is the context.** Each directory that needs tracking gets its own `chuck init`, producing its own `.chuck/` folder. There are no named contexts to define.
+
+```bash
+chuck init          # tracks everything here, no patterns needed
+```
+
+Use `.chuckignore` to exclude what you don't want:
+
+```gitignore
+# .chuckignore — same syntax as .gitignore
+dist/
+*.log
+secrets.env
+```
+
+For a monorepo, initialize each subdirectory independently and ignore overlaps:
+
+```
+my-app/           ← chuck init (tracks README, root config, etc.)
+my-app/backend/   ← chuck init (tracks backend only)
+my-app/frontend/  ← chuck init (tracks frontend only)
+```
+
+Root `.chuckignore`:
+```gitignore
+/frontend/
+/backend/
+```
 
 ---
 
@@ -59,25 +114,18 @@ pip install "chuck[tiktoken]"  # For accurate token counting with cl100k_base
 # 1. Initialize
 chuck init
 
-# 2. Define a context
-chuck add src "src/**/*.py"
-chuck add docs "docs/**/*.md" "README.md"
+# 2. Take a full snapshot (baseline) — outputs full context to stdout
+chuck snap
 
-# 3. Take a snapshot (baseline)
-chuck snap src
+# 3. Work on files...
 
-# 4. Get a full context digest
-chuck digest src
+# 4. Get only the delta — outputs changes to stdout
+chuck patch
 
-# 5. Work on files...
+# 5. Check what changed (metadata only, no content)
+chuck diff
 
-# 6. See what changed
-chuck diff src
-
-# 7. Get a digest of only changes
-chuck diff-digest src
-
-# 8. Check status
+# 6. Show instance status
 chuck status
 ```
 
@@ -86,26 +134,64 @@ chuck status
 | Command | Description |
 |---------|-------------|
 | `chuck init [path]` | Initialize `.chuck/` in a directory |
-| `chuck add <name> <paths...>` | Define a context with glob patterns |
-| `chuck snap <name>` | Take a snapshot |
-| `chuck diff <name>` | Show changes since last snapshot |
-| `chuck digest <name>` | Output full context digest to stdout |
-| `chuck diff-digest <name>` | Output digest of changes only |
-| `chuck status [name]` | Show context metadata |
-| `chuck ls` | List all contexts |
-| `chuck reset [name]` | Clear snapshot history |
-| `chuck docs <name>` | Generate `CHUCK.md` and `AGENTS.md` |
+| `chuck snap [path]` | Full baseline snapshot — saves and emits to stdout |
+| `chuck patch [path]` | Delta since last snap — emits to stdout, baseline unchanged |
+| `chuck diff [path]` | Show change summary (files/tokens) without emitting content |
+| `chuck status [path]` | Show instance metadata |
+| `chuck ls [path]` | List all Chuck instances found under a path |
+| `chuck reset [path]` | Clear snapshot history |
+| `chuck integrate <agent> [path]` | Generate agent-specific integration files |
 
-### Options
+All `[path]` arguments default to the current directory.
+
+### Common Flags
 
 ```bash
-chuck digest src --budget 4000        # Chunk output to fit token budget
-chuck digest src --format xml         # XML output instead of markdown
-chuck digest src --format json        # JSON output
-chuck digest src --output context.md  # Write to file
+chuck snap --quiet          # save only, no stdout output (for git hooks, CI)
+chuck snap --format xml     # XML output instead of markdown
+chuck snap --format json    # JSON output
+chuck snap --budget 4000    # chunk output to fit token budget
 
-chuck diff src --json                 # Machine-readable diff
+chuck patch --quiet         # write patch.md only, no stdout
+chuck diff --json           # machine-readable diff
 ```
+
+---
+
+## Auto-snap Threshold
+
+If the diff grows beyond a configurable threshold, `patch` automatically promotes to `snap` before outputting. The user never has to think about it.
+
+```json
+// .chuck/config.json
+{
+  "settings": {
+    "auto_snap_threshold": {
+      "files": 10,
+      "tokens": 2000
+    }
+  }
+}
+```
+
+When auto-promoted, Chuck notifies on stderr:
+```
+auto-snapped: diff exceeded threshold. new baseline set.
+```
+
+---
+
+## Agent Integrations
+
+Chuck generates thin integration glue per agent on request:
+
+```bash
+chuck integrate claude   # appends a Chuck section to CLAUDE.md
+chuck integrate goose    # writes .goose/context.md
+chuck integrate agents   # writes AGENTS.md (generic)
+```
+
+The generated content tells the agent where Chuck's state and patch files are and how to use them.
 
 ---
 
@@ -117,57 +203,33 @@ import chuck
 # Initialize
 c = chuck.init(".")
 
-# Define contexts
-c.context("src", ["src/**/*.py"])
-c.context("docs", ["docs/**/*.md"])
+# Full snapshot — saves baseline and returns digest
+digest = c.snap()                           # str
+digest = c.snap(format="xml")              # XML format
+digest = c.snap(budget=4000)               # list[str] if chunked
+c.snap(quiet=True)                         # save only, no output
 
-# Snapshot
-snap = c.snapshot("src")
-print(f"Snapshotted {snap.file_count} files, {snap.total_tokens} tokens")
+# Delta since last snap
+output, auto_snapped = c.patch()           # (str, bool)
+c.patch(quiet=True)                        # write patch.md only
 
-# Full digest
-digest = c.digest("src")                          # str
-digest = c.digest("src", token_budget=4000)       # list[str] if chunked
-digest = c.digest("src", format="xml")            # XML format
-digest = c.digest("src", format="json")           # JSON format
-
-# Check what changed
-diff = c.diff("src")
+# Diff metadata (no content)
+diff = c.diff()
 print(f"Changed: +{len(diff.added)} -{len(diff.removed)} ~{len(diff.modified)}")
 print(f"Token delta: {diff.tokens_changed:+d}")
-print(f"Has changes: {diff.has_changes}")
-
-# Digest of only what changed
-diff_digest = c.diff_digest("src")
 
 # Status
-status = c.status("src")
-status = c.status()  # all contexts
+status = c.status()
+print(f"Files: {status['file_count']}, Tokens: {status['total_tokens']:,}")
 
-# List contexts
-contexts = c.contexts()
+# Find all instances
+instances = chuck.Chuck.ls(".")
 
-# Reset snapshots
-c.reset("src")   # single context
-c.reset()        # all contexts
+# Reset
+c.reset()
 
-# Generate docs
-paths = c.docs("src")  # writes CHUCK.md and AGENTS.md
-```
-
-### Custom Token Counter
-
-```python
-import chuck
-
-# Bring your own counter
-def my_counter(text: str) -> int:
-    return len(text.split())
-
-c = chuck.init(".")
-c.context("src", ["src/**/*.py"])
-snap = c.snapshot("src", token_counter=my_counter)
-digest = c.digest("src", token_counter=my_counter)
+# Agent integration
+written = c.integrate("claude")   # returns dict of paths written
 ```
 
 ---
@@ -177,15 +239,10 @@ digest = c.digest("src", token_counter=my_counter)
 ### Markdown (default)
 
 ```markdown
-# Context: src
+# Context: my-project
 ## Snapshot: 2026-03-02T10:00:00Z | Files: 12 | Tokens: 3,847
 
 ### src/main.py (142 tokens)
-​```python
-[file content]
-​```
-
-### src/utils.py (89 tokens)
 ​```python
 [file content]
 ​```
@@ -194,7 +251,7 @@ digest = c.digest("src", token_counter=my_counter)
 ### XML
 
 ```xml
-<chuck context="src" snapshot="2026-03-02T10:00:00Z" total_files="12" total_tokens="3847">
+<chuck context="my-project" snapshot="2026-03-02T10:00:00Z" total_files="12" total_tokens="3847">
   <file path="src/main.py" tokens="142">
     <content><![CDATA[file content]]></content>
   </file>
@@ -205,7 +262,7 @@ digest = c.digest("src", token_counter=my_counter)
 
 ```json
 {
-  "context": "src",
+  "context": "my-project",
   "snapshot": "2026-03-02T10:00:00Z",
   "files": [
     {"path": "src/main.py", "tokens": 142, "content": "..."}
@@ -221,27 +278,17 @@ digest = c.digest("src", token_counter=my_counter)
 When content exceeds the token budget, Chuck splits into independent chunks:
 
 ```bash
-chuck digest src --budget 4000
-# Returns multiple chunks if needed
+chuck snap --budget 4000
 ```
 
 ```python
-result = c.digest("src", token_budget=4000)
+result = c.snap(budget=4000)
 if isinstance(result, list):
-    # Multiple chunks
-    for i, chunk in enumerate(result):
-        print(f"Chunk {i+1}/{len(result)}")
+    for chunk in result:
         send_to_llm(chunk)
 else:
-    # Fits in one chunk
     send_to_llm(result)
 ```
-
-**Chunking rules:**
-1. Never splits a file mid-content unless that single file exceeds the budget
-2. Groups files in the same directory together when possible
-3. Changed files appear in earlier chunks (for `diff-digest`)
-4. Large files split at function/class boundaries (code), headings (markdown), or lines
 
 ---
 
@@ -251,25 +298,104 @@ Chuck stores **metadata only** — never copies of your files.
 
 ```
 .chuck/
-├── config.json              # Context definitions and settings
-└── contexts/
-    └── <name>/
-        ├── manifest.json    # Latest snapshot (for quick access)
-        └── snapshots/
-            ├── 2026-03-02T10-00-00Z.json
-            └── ...
+├── config.json        # Settings (auto_snap_threshold, etc.)
+├── state.json         # Always-current lightweight state
+├── patch.md           # Always-current delta content
+├── manifest.json      # Latest full snapshot
+└── snapshots/
+    ├── 2026-03-02T10-00-00Z.json
+    └── ...
 ```
 
-The `.chuck/` folder for a 500-file project stays under 1MB.
+**`state.json`** — machine-readable status for agent tools:
+
+```json
+{
+  "last_snap": "2026-03-02T10:00:00Z",
+  "files": 42,
+  "tokens": 8432,
+  "changes_since_snap": { "files": 3, "tokens_delta": 210 },
+  "paths": {
+    "snap": ".chuck/manifest.json",
+    "patch": ".chuck/patch.md"
+  }
+}
+```
+
+**`patch.md`** — always-current delta content. Agent models read this on demand instead of receiving content in every prompt.
+
+---
+
+## Two Output Modes
+
+**Stdout (non-agent models)** — default. Content piped directly into prompts.
+
+```bash
+chuck patch | llm "fix the auth bug"
+chuck snap  | llm "review this codebase"
+```
+
+**Files on disk (agent models)** — agent reads files via tool calls on demand.
+
+```bash
+chuck patch --quiet  # writes .chuck/patch.md, no stdout
+chuck snap --quiet   # writes .chuck/manifest.json, no stdout
+```
+
+---
+
+## Usage Patterns
+
+### Two-speed workflow
+
+```bash
+chuck snap          # Baseline before a big change
+# ... refactor ...
+chuck snap          # New baseline after the refactor
+
+# ... small fix ...
+chuck patch | claude "review my change"
+```
+
+### Git hooks
+
+```bash
+# .git/hooks/post-commit
+chuck patch --quiet
+```
+
+### CI/CD
+
+```yaml
+- name: Snapshot baseline
+  run: chuck snap --quiet
+
+- name: Run tests and build
+  run: make test build
+
+- name: Get changes for AI review
+  run: chuck patch --format json > /tmp/patch.json
+
+- name: AI review
+  run: cat /tmp/patch.json | your-ai-review-tool
+```
+
+### Monorepo
+
+```bash
+chuck snap backend    # full baseline for backend
+chuck patch frontend  # delta for frontend
+chuck ls .            # show all instances
+```
 
 ---
 
 ## `.chuckignore`
 
-Place a `.chuckignore` at your project root using gitignore syntax:
+Uses gitignore syntax:
 
 ```gitignore
-# Chuck's ignore file
+# .chuckignore
 dist/
 *.log
 secrets.env
@@ -284,64 +410,7 @@ node_modules/
 __pycache__/
 *.pyc
 .env
-```
-
-Per-context ignore patterns:
-```python
-c.context("src", ["src/**/*.py"], ignore=["**/test_*.py", "**/_*.py"])
-```
-
----
-
-## Usage Patterns
-
-### Track changes between sessions
-
-```bash
-chuck snap src          # Baseline before working
-# ... make changes ...
-chuck diff src          # What changed?
-chuck diff-digest src | claude "review only the changes I made"
-```
-
-### Multiple contexts
-
-```bash
-chuck add backend "src/api/**/*.py" "src/models/**/*.py"
-chuck add frontend "src/components/**/*.jsx"
-chuck add docs "docs/**/*.md"
-
-chuck snap backend
-chuck snap frontend
-
-chuck digest backend --budget 8000
-chuck diff-digest frontend
-```
-
-### Generate docs for humans and agents
-
-```bash
-chuck docs src
-# Writes:
-#   CHUCK.md    — human-readable summary (file tree, token counts, changes)
-#   AGENTS.md   — LLM-optimized context file (structured, front-loaded)
-```
-
-### CI/CD integration
-
-```yaml
-# .github/workflows/review.yml
-- name: Snapshot baseline
-  run: chuck snap src
-
-- name: Run tests and build
-  run: make test build
-
-- name: Generate diff context for AI review
-  run: chuck diff-digest src --format json > /tmp/context.json
-
-- name: AI review (changed files only)
-  run: cat /tmp/context.json | your-ai-review-tool
+.env.*
 ```
 
 ---
@@ -364,20 +433,16 @@ chuck/
 │   └── chuck/
 │       ├── __init__.py   # Public API
 │       ├── core.py       # Chuck class — main orchestrator
-│       ├── context.py    # Context definition and file resolution
 │       ├── snapshot.py   # Snapshot creation and diffing
 │       ├── digest.py     # Digest generation and formatting
 │       ├── chunker.py    # Token-aware content chunking
 │       ├── tokens.py     # Token counting (tiktoken + fallback)
 │       ├── ignore.py     # .chuckignore parser
 │       ├── hasher.py     # File hashing (SHA-256)
+│       ├── context.py    # File resolution utilities
 │       └── cli.py        # CLI entry point
-├── tests/                # 72 tests covering all modules
+├── tests/                # 96 tests covering all modules
 └── examples/
-    ├── basic_usage.py
-    ├── multi_context.py
-    ├── claude_code.py
-    └── ci_pipeline.py
 ```
 
 ---

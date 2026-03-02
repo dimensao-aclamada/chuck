@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chuck"
-version = "1.0.0"
+version = "2.0.0"
 description = "Give any agent or human the right context at the right time, and know when that context has changed."
 readme = "README.md"
 license = {file = "LICENSE"}

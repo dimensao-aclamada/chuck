@@ -5,14 +5,13 @@ Quick start:
     import chuck
 
     c = chuck.init(".")
-    c.context("src", ["src/**/*.py"])
-    c.snapshot("src")
-    print(c.digest("src"))
+    c.snap()               # full baseline + context to stdout
+    # ... make changes ...
+    c.patch()              # delta since last snap
 """
 
-from .core import Chuck, ChuckError, ContextNotFoundError, NoSnapshotError
+from .core import Chuck, ChuckError, NoSnapshotError
 from .snapshot import Snapshot, SnapshotDiff, FileDiff
-from .context import ContextDef
 from .tokens import count_tokens, is_tiktoken_available
 
 __version__ = "1.0.0"
@@ -20,12 +19,10 @@ __all__ = [
     "init",
     "Chuck",
     "ChuckError",
-    "ContextNotFoundError",
     "NoSnapshotError",
     "Snapshot",
     "SnapshotDiff",
     "FileDiff",
-    "ContextDef",
     "count_tokens",
     "is_tiktoken_available",
     "__version__",
@@ -40,13 +37,13 @@ def init(path: str = ".") -> Chuck:
     times (idempotent).
 
     Args:
-        path: Project root directory. Defaults to current directory.
+        path: Directory to initialize. Defaults to current directory.
 
     Returns:
         A Chuck instance ready to use.
 
     Example:
         c = chuck.init(".")
-        c.context("src", ["src/**/*.py"])
+        c.snap()
     """
     return Chuck.init(path)

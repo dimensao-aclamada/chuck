@@ -1,76 +1,89 @@
-"""Chuck CLI — command-line interface wrapping the library."""
+"""Chuck CLI — command-line interface."""
 
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 
-def _find_root() -> Path:
-    """Walk up from cwd looking for .chuck/ or use cwd."""
-    cwd = Path.cwd()
-    for parent in [cwd, *cwd.parents]:
+def _find_root_from(start: Path) -> Path:
+    """Walk up from start looking for .chuck/."""
+    for parent in [start, *start.parents]:
         if (parent / ".chuck").exists():
             return parent
-    return cwd
+    return start
 
 
-def _get_chuck(root: Optional[Path] = None):
+def _get_chuck(path: Optional[str] = None):
     from .core import Chuck
-    r = root or _find_root()
-    if not (r / ".chuck").exists():
-        print(f"No .chuck/ directory found. Run: chuck init", file=sys.stderr)
+    if path:
+        root = Path(path).resolve()
+    else:
+        root = _find_root_from(Path.cwd())
+    if not (root / ".chuck").exists():
+        print(f"No .chuck/ found. Run: chuck init", file=sys.stderr)
         sys.exit(1)
-    return Chuck(r)
+    return Chuck(root)
 
 
-def _print_result(result, output_file: Optional[str] = None):
-    """Print string or list of strings (chunks) to stdout or file."""
+def _print_result(result):
+    """Print string or list of strings (chunks) to stdout."""
     if isinstance(result, list):
-        output = "\n\n---\n\n".join(result)
+        print("\n\n---\n\n".join(result))
     else:
-        output = result
-
-    if output_file:
-        Path(output_file).write_text(output, encoding="utf-8")
-        print(f"Written to {output_file}")
-    else:
-        print(output)
+        print(result)
 
 
 # ─── Command handlers ─────────────────────────────────────────────────────────
 
 def cmd_init(args):
     from .core import Chuck
-    path = args.path or "."
+    path = getattr(args, "path", None) or "."
     Chuck.init(path)
     print(f"Initialized .chuck/ in {Path(path).resolve()}")
 
 
-def cmd_add(args):
-    c = _get_chuck()
-    ignore = args.ignore.split(",") if args.ignore else []
-    c.context(args.name, args.paths, ignore=ignore)
-    print(f"Context '{args.name}' defined with {len(args.paths)} path pattern(s).")
-
-
 def cmd_snap(args):
-    c = _get_chuck()
-    snap = c.snapshot(args.name)
-    print(f"Snapshot taken for '{args.name}': {snap.file_count} files, {snap.total_tokens:,} tokens")
-    print(f"Timestamp: {snap.timestamp}")
+    c = _get_chuck(getattr(args, "path", None))
+    quiet = args.quiet
+    result = c.snap(quiet=quiet, format=args.format, budget=args.budget)
+    if not quiet and result is not None:
+        _print_result(result)
+    elif quiet:
+        snap = c._latest_snapshot()
+        if snap:
+            print(
+                f"Snapped: {snap.file_count} files, {snap.total_tokens:,} tokens",
+                file=sys.stderr,
+            )
+
+
+def cmd_patch(args):
+    c = _get_chuck(getattr(args, "path", None))
+    quiet = args.quiet
+    result, auto_snapped = c.patch(quiet=quiet, format=args.format, budget=args.budget)
+    if auto_snapped:
+        print(
+            "auto-snapped: diff exceeded threshold. new baseline set.",
+            file=sys.stderr,
+        )
+    if not quiet and result is not None:
+        _print_result(result)
 
 
 def cmd_diff(args):
-    c = _get_chuck()
-    diff = c.diff(args.name)
+    from .core import NoSnapshotError
+    c = _get_chuck(getattr(args, "path", None))
+    try:
+        diff = c.diff()
+    except NoSnapshotError:
+        print("No snapshot. Run: chuck snap", file=sys.stderr)
+        sys.exit(1)
 
     if args.json:
         data = {
-            "context": diff.context_name,
             "from": diff.from_timestamp,
             "to": diff.to_timestamp,
             "has_changes": diff.has_changes,
@@ -85,13 +98,8 @@ def cmd_diff(args):
         return
 
     if not diff.has_changes:
-        print(f"No changes in '{diff.context_name}' since last snapshot.")
+        print("No changes since last snap.")
         return
-
-    print(f"Diff for '{diff.context_name}'")
-    print(f"From: {diff.from_timestamp or 'initial'}")
-    print(f"  To: {diff.to_timestamp}")
-    print()
 
     if diff.added:
         print(f"Added ({len(diff.added)}):")
@@ -110,76 +118,56 @@ def cmd_diff(args):
             sign = "+" if delta >= 0 else ""
             print(f"  ~ {f.path} ({sign}{delta} tokens)")
 
-    print()
-    delta = diff.tokens_changed
-    sign = "+" if delta >= 0 else ""
-    print(f"Total token delta: {sign}{delta}")
-
-
-def cmd_digest(args):
-    c = _get_chuck()
-    result = c.digest(
-        args.name,
-        token_budget=args.budget,
-        format=args.format,
-    )
-    _print_result(result, args.output)
-
-
-def cmd_diff_digest(args):
-    c = _get_chuck()
-    result = c.diff_digest(
-        args.name,
-        token_budget=args.budget,
-        format=args.format,
-    )
-    _print_result(result, args.output)
+    total_delta = diff.tokens_changed
+    sign = "+" if total_delta >= 0 else ""
+    print(f"\nTotal token delta: {sign}{total_delta}")
 
 
 def cmd_status(args):
-    c = _get_chuck()
-    name = getattr(args, "name", None)
-    status = c.status(name)
+    c = _get_chuck(getattr(args, "path", None))
+    status = c.status()
 
-    if name:
-        status = {name: status}
-
-    for ctx_name, info in status.items():
-        print(f"\nContext: {ctx_name}")
-        print(f"  Paths:     {', '.join(info['paths'])}")
-        print(f"  Files:     {info['file_count']}")
-        print(f"  Tokens:    {info['total_tokens']:,}")
-        print(f"  Snapshots: {info['snapshot_count']}")
-        print(f"  Last snap: {info['last_snapshot'] or 'never'}")
-        if info["files_changed_since_snapshot"] is not None:
-            print(f"  Changed:   {info['files_changed_since_snapshot']} files since snapshot")
+    print(f"\nChuck: {status['root']}")
+    print(f"  Files:     {status['file_count']}")
+    print(f"  Tokens:    {status['total_tokens']:,}")
+    print(f"  Snapshots: {status['snapshot_count']}")
+    print(f"  Last snap: {status['last_snapshot'] or 'never'}")
+    if status["changes_since_snap"]:
+        changes = status["changes_since_snap"]
+        delta = changes["tokens_delta"]
+        sign = "+" if delta >= 0 else ""
+        print(
+            f"  Changed:   {changes['files']} files, {sign}{delta} tokens since last snap"
+        )
 
 
 def cmd_ls(args):
-    c = _get_chuck()
-    contexts = c.contexts()
-    if not contexts:
-        print("No contexts defined. Use: chuck add <name> <paths...>")
+    from .core import Chuck
+    path = getattr(args, "path", None) or "."
+    instances = Chuck.ls(path)
+    if not instances:
+        print("No Chuck instances found.")
         return
-    for name in contexts:
-        print(name)
+    for p in instances:
+        print(p)
 
 
 def cmd_reset(args):
-    c = _get_chuck()
-    c.reset(args.name)
-    if args.name:
-        print(f"Reset snapshots for context '{args.name}'.")
-    else:
-        print("Reset snapshots for all contexts.")
+    c = _get_chuck(getattr(args, "path", None))
+    c.reset()
+    print(f"Reset: cleared snapshots for {c.root}")
 
 
-def cmd_docs(args):
-    c = _get_chuck()
-    paths = c.docs(args.name)
-    print(f"Generated:")
-    print(f"  {paths['chuck_md']}")
-    print(f"  {paths['agents_md']}")
+def cmd_integrate(args):
+    from .core import ChuckError
+    c = _get_chuck(getattr(args, "path", None))
+    try:
+        written = c.integrate(args.agent)
+    except ChuckError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+    for key, fpath in written.items():
+        print(f"Written: {fpath}")
 
 
 # ─── Argument parser ──────────────────────────────────────────────────────────
@@ -191,73 +179,107 @@ def build_parser():
         prog="chuck",
         description="Chuck — context pre-processor for agents and humans.",
     )
-    parser.add_argument("--version", action="version", version=f"chuck 1.0.0")
+    parser.add_argument("--version", action="version", version="chuck 1.0.0")
     sub = parser.add_subparsers(dest="command", metavar="<command>")
     sub.required = True
 
     # init
     p_init = sub.add_parser("init", help="Initialize .chuck/ in a directory")
-    p_init.add_argument("path", nargs="?", default=".", help="Directory to initialize (default: .)")
+    p_init.add_argument(
+        "path", nargs="?", default=".", help="Directory to initialize (default: .)"
+    )
     p_init.set_defaults(func=cmd_init)
 
-    # add
-    p_add = sub.add_parser("add", help="Define a context")
-    p_add.add_argument("name", help="Context name")
-    p_add.add_argument("paths", nargs="+", help="File paths or glob patterns")
-    p_add.add_argument("--ignore", help="Comma-separated ignore patterns")
-    p_add.set_defaults(func=cmd_add)
-
     # snap
-    p_snap = sub.add_parser("snap", help="Take a snapshot of a context")
-    p_snap.add_argument("name", help="Context name")
+    p_snap = sub.add_parser(
+        "snap", help="Full baseline snapshot — saves and emits to stdout"
+    )
+    p_snap.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
+    p_snap.add_argument(
+        "--quiet", "-q", action="store_true", help="Suppress stdout output"
+    )
+    p_snap.add_argument(
+        "--format",
+        choices=["markdown", "xml", "json"],
+        default="markdown",
+        help="Output format (default: markdown)",
+    )
+    p_snap.add_argument(
+        "--budget", type=int, default=None, help="Token budget per chunk"
+    )
     p_snap.set_defaults(func=cmd_snap)
 
+    # patch
+    p_patch = sub.add_parser(
+        "patch", help="Delta since last snap — emits to stdout, baseline unchanged"
+    )
+    p_patch.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
+    p_patch.add_argument(
+        "--quiet", "-q", action="store_true", help="Suppress stdout output"
+    )
+    p_patch.add_argument(
+        "--format",
+        choices=["markdown", "xml", "json"],
+        default="markdown",
+        help="Output format (default: markdown)",
+    )
+    p_patch.add_argument(
+        "--budget", type=int, default=None, help="Token budget per chunk"
+    )
+    p_patch.set_defaults(func=cmd_patch)
+
     # diff
-    p_diff = sub.add_parser("diff", help="Show what changed since last snapshot")
-    p_diff.add_argument("name", help="Context name")
-    p_diff.add_argument("--json", action="store_true", help="Output as JSON")
+    p_diff = sub.add_parser(
+        "diff", help="Show change summary (files/tokens) without emitting content"
+    )
+    p_diff.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
+    p_diff.add_argument(
+        "--json", action="store_true", help="Output as JSON"
+    )
     p_diff.set_defaults(func=cmd_diff)
 
-    # digest
-    p_digest = sub.add_parser("digest", help="Output full context digest")
-    p_digest.add_argument("name", help="Context name")
-    p_digest.add_argument("--budget", type=int, default=None, help="Token budget per chunk")
-    p_digest.add_argument(
-        "--format", choices=["markdown", "xml", "json"], default="markdown",
-        help="Output format (default: markdown)"
-    )
-    p_digest.add_argument("--output", "-o", default=None, help="Write to file instead of stdout")
-    p_digest.set_defaults(func=cmd_digest)
-
-    # diff-digest
-    p_dd = sub.add_parser("diff-digest", help="Output digest of changes only")
-    p_dd.add_argument("name", help="Context name")
-    p_dd.add_argument("--budget", type=int, default=None, help="Token budget per chunk")
-    p_dd.add_argument(
-        "--format", choices=["markdown", "xml", "json"], default="markdown",
-        help="Output format (default: markdown)"
-    )
-    p_dd.add_argument("--output", "-o", default=None, help="Write to file instead of stdout")
-    p_dd.set_defaults(func=cmd_diff_digest)
-
     # status
-    p_status = sub.add_parser("status", help="Show context metadata")
-    p_status.add_argument("name", nargs="?", default=None, help="Context name (omit for all)")
+    p_status = sub.add_parser("status", help="Show instance metadata")
+    p_status.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
     p_status.set_defaults(func=cmd_status)
 
     # ls
-    p_ls = sub.add_parser("ls", help="List all contexts")
+    p_ls = sub.add_parser(
+        "ls", help="List all Chuck instances found under a path"
+    )
+    p_ls.add_argument(
+        "path", nargs="?", default=None, help="Root path to search (default: .)"
+    )
     p_ls.set_defaults(func=cmd_ls)
 
     # reset
-    p_reset = sub.add_parser("reset", help="Clear a context's snapshot history")
-    p_reset.add_argument("name", nargs="?", default=None, help="Context name (omit for all)")
+    p_reset = sub.add_parser("reset", help="Clear snapshot history")
+    p_reset.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
     p_reset.set_defaults(func=cmd_reset)
 
-    # docs
-    p_docs = sub.add_parser("docs", help="Generate CHUCK.md and AGENTS.md")
-    p_docs.add_argument("name", help="Context name")
-    p_docs.set_defaults(func=cmd_docs)
+    # integrate
+    p_integrate = sub.add_parser(
+        "integrate", help="Generate agent-specific integration files"
+    )
+    p_integrate.add_argument(
+        "agent",
+        choices=["claude", "goose", "agents"],
+        help="Agent to integrate with",
+    )
+    p_integrate.add_argument(
+        "path", nargs="?", default=None, help="Directory (default: current)"
+    )
+    p_integrate.set_defaults(func=cmd_integrate)
 
     return parser
 

@@ -1,14 +1,13 @@
-"""Chuck — main orchestrator class."""
+"""Chuck — main orchestrator class (directory-based model)."""
 
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Union
+from typing import Callable, Dict, List, Optional, Tuple, Union
 
-from .context import ContextDef
 from .digest import build_diff_digest, build_digest
+from .ignore import IgnoreFilter
 from .snapshot import Snapshot, SnapshotDiff, build_snapshot, diff_snapshots
 
 
@@ -16,32 +15,36 @@ class ChuckError(Exception):
     """Base exception for Chuck errors."""
 
 
-class ContextNotFoundError(ChuckError):
-    """Raised when a named context does not exist."""
-
-
 class NoSnapshotError(ChuckError):
-    """Raised when no snapshot exists for a context."""
+    """Raised when no snapshot exists."""
 
 
 class Chuck:
     """
-    Main Chuck interface. One instance per project root.
+    Main Chuck interface. One instance per directory.
 
     Usage:
         c = chuck.init(".")
-        c.context("src", ["src/**/*.py"])
-        c.snapshot("src")
-        digest = c.digest("src")
+        c.snap()               # baseline + full context to stdout
+        # ... make changes ...
+        c.patch()              # delta since last snap
     """
 
     CHUCK_DIR = ".chuck"
     CONFIG_FILE = "config.json"
+    STATE_FILE = "state.json"
+    MANIFEST_FILE = "manifest.json"
+    PATCH_FILE = "patch.md"
+    SNAPSHOTS_DIR = "snapshots"
 
     def __init__(self, root: Path):
         self.root = root.resolve()
         self.chuck_dir = self.root / self.CHUCK_DIR
-        self._config: Dict = {"contexts": {}, "settings": {}}
+        self._config: Dict = {
+            "settings": {
+                "auto_snap_threshold": {"files": 10, "tokens": 2000}
+            }
+        }
         self._token_cache: Dict[str, int] = {}
         if self.chuck_dir.exists():
             self._load_config()
@@ -54,10 +57,11 @@ class Chuck:
         root = Path(path).resolve()
         chuck_dir = root / cls.CHUCK_DIR
         chuck_dir.mkdir(parents=True, exist_ok=True)
-        (chuck_dir / "contexts").mkdir(exist_ok=True)
+        (chuck_dir / cls.SNAPSHOTS_DIR).mkdir(exist_ok=True)
 
         instance = cls(root)
-        instance._save_config()
+        if not (chuck_dir / cls.CONFIG_FILE).exists():
+            instance._save_config()
         return instance
 
     # ─── Config ───────────────────────────────────────────────────────────────
@@ -69,9 +73,12 @@ class Chuck:
         config_path = self._config_path()
         if config_path.exists():
             try:
-                self._config = json.loads(config_path.read_text(encoding="utf-8"))
+                loaded = json.loads(config_path.read_text(encoding="utf-8"))
+                if "settings" in loaded:
+                    self._config["settings"].update(loaded["settings"])
+                self._config.update({k: v for k, v in loaded.items() if k != "settings"})
             except (json.JSONDecodeError, OSError):
-                self._config = {"contexts": {}, "settings": {}}
+                pass
 
     def _save_config(self):
         self.chuck_dir.mkdir(parents=True, exist_ok=True)
@@ -79,297 +86,309 @@ class Chuck:
             json.dumps(self._config, indent=2), encoding="utf-8"
         )
 
-    # ─── Context management ───────────────────────────────────────────────────
+    # ─── File Resolution ──────────────────────────────────────────────────────
 
-    def context(
-        self,
-        name: str,
-        paths: List[str],
-        ignore: Optional[List[str]] = None,
-    ) -> "Chuck":
-        """Define or update a named context."""
-        ctx = ContextDef(name=name, paths=paths, ignore=ignore or [])
-        self._config.setdefault("contexts", {})[name] = ctx.to_dict()
-        self._save_config()
-        # Ensure context directory exists
-        ctx_dir = self.chuck_dir / "contexts" / name
-        ctx_dir.mkdir(parents=True, exist_ok=True)
-        (ctx_dir / "snapshots").mkdir(exist_ok=True)
-        return self
-
-    def contexts(self) -> List[str]:
-        """List all defined context names."""
-        return list(self._config.get("contexts", {}).keys())
-
-    def _get_context_def(self, name: str) -> ContextDef:
-        ctx_data = self._config.get("contexts", {}).get(name)
-        if ctx_data is None:
-            raise ContextNotFoundError(f"No context named '{name}'. Define it with chuck.context().")
-        return ContextDef.from_dict(ctx_data)
-
-    def _context_dir(self, name: str) -> Path:
-        return self.chuck_dir / "contexts" / name
-
-    def _snapshots_dir(self, name: str) -> Path:
-        return self._context_dir(name) / "snapshots"
-
-    def _manifest_path(self, name: str) -> Path:
-        return self._context_dir(name) / "manifest.json"
-
-    # ─── Snapshot management ──────────────────────────────────────────────────
-
-    def snapshot(
-        self,
-        name: str,
-        token_counter: Optional[Callable[[str], int]] = None,
-    ) -> Snapshot:
-        """Take a snapshot of the named context."""
-        ctx_def = self._get_context_def(name)
+    def _resolve_files(self) -> List[Path]:
+        """Resolve all tracked files, applying .chuckignore rules."""
         chuckignore_path = self.root / ".chuckignore"
-        files = ctx_def.resolve_files(self.root, chuckignore_path)
+        ignore_filter = IgnoreFilter.from_file(chuckignore_path, root=self.root)
 
-        snap = build_snapshot(
-            context_name=name,
-            files=files,
-            root=self.root,
-            token_counter=token_counter,
-            token_cache=self._token_cache,
-        )
+        files = []
+        try:
+            for item in self.root.rglob("*"):
+                try:
+                    if item.is_file() and not ignore_filter.is_ignored(item):
+                        files.append(item)
+                except (OSError, PermissionError):
+                    continue
+        except (OSError, PermissionError):
+            pass
+        return sorted(files)
 
-        snap_dir = self._snapshots_dir(name)
-        snap_dir.mkdir(parents=True, exist_ok=True)
+    # ─── Snapshot Storage ─────────────────────────────────────────────────────
 
-        # Use ISO timestamp as filename (colons replaced for filesystem compat)
-        safe_ts = snap.timestamp.replace(":", "-")
-        snap_path = snap_dir / f"{safe_ts}.json"
-        snap.save(snap_path)
+    def _snapshots_dir(self) -> Path:
+        return self.chuck_dir / self.SNAPSHOTS_DIR
 
-        # Also update manifest
-        snap.save(self._manifest_path(name))
+    def _manifest_path(self) -> Path:
+        return self.chuck_dir / self.MANIFEST_FILE
 
-        return snap
-
-    def _list_snapshot_paths(self, name: str) -> List[Path]:
-        """Return snapshot paths sorted oldest-first."""
-        snap_dir = self._snapshots_dir(name)
+    def _list_snapshot_paths(self) -> List[Path]:
+        snap_dir = self._snapshots_dir()
         if not snap_dir.exists():
             return []
         return sorted(snap_dir.glob("*.json"))
 
-    def _load_snapshot(self, name: str, snap_path: Path) -> Snapshot:
-        return Snapshot.load(snap_path, self.root)
-
-    def _latest_snapshot(self, name: str) -> Optional[Snapshot]:
-        paths = self._list_snapshot_paths(name)
+    def _latest_snapshot(self) -> Optional[Snapshot]:
+        manifest = self._manifest_path()
+        if manifest.exists():
+            try:
+                return Snapshot.load(manifest, self.root)
+            except (OSError, json.JSONDecodeError):
+                pass
+        paths = self._list_snapshot_paths()
         if not paths:
             return None
-        return self._load_snapshot(name, paths[-1])
+        return Snapshot.load(paths[-1], self.root)
 
-    def _previous_snapshot(self, name: str) -> Optional[Snapshot]:
-        """Return the second-to-last snapshot."""
-        paths = self._list_snapshot_paths(name)
-        if len(paths) < 2:
+    def _save_snapshot(self, snap: Snapshot):
+        """Persist snapshot to snapshots/ dir and update manifest."""
+        snap_dir = self._snapshots_dir()
+        snap_dir.mkdir(parents=True, exist_ok=True)
+        safe_ts = snap.timestamp.replace(":", "-")
+        snap.save(snap_dir / f"{safe_ts}.json")
+        snap.save(self._manifest_path())
+
+    # ─── State ────────────────────────────────────────────────────────────────
+
+    def _update_state(
+        self,
+        snap: Snapshot,
+        diff: Optional[SnapshotDiff] = None,
+    ):
+        """Write .chuck/state.json with current status."""
+        state = {
+            "last_snap": snap.timestamp,
+            "files": snap.file_count,
+            "tokens": snap.total_tokens,
+            "changes_since_snap": {
+                "files": len(diff.changed_files) if diff else 0,
+                "tokens_delta": diff.tokens_changed if diff else 0,
+            },
+            "paths": {
+                "snap": f"{self.CHUCK_DIR}/{self.MANIFEST_FILE}",
+                "patch": f"{self.CHUCK_DIR}/{self.PATCH_FILE}",
+            },
+        }
+        (self.chuck_dir / self.STATE_FILE).write_text(
+            json.dumps(state, indent=2), encoding="utf-8"
+        )
+
+    # ─── Snap ─────────────────────────────────────────────────────────────────
+
+    def snap(
+        self,
+        quiet: bool = False,
+        format: str = "markdown",
+        budget: Optional[int] = None,
+        token_counter: Optional[Callable[[str], int]] = None,
+    ) -> Optional[Union[str, List[str]]]:
+        """
+        Full baseline snapshot — saves and optionally emits content.
+
+        Args:
+            quiet: Suppress output (for git hooks, CI).
+            format: 'markdown', 'xml', or 'json'.
+            budget: Token budget per chunk.
+            token_counter: Optional custom token counting function.
+
+        Returns:
+            Digest string (or list if chunked), or None if quiet.
+        """
+        context_name = self.root.name or "."
+        files = self._resolve_files()
+        snap = build_snapshot(context_name, files, self.root, token_counter, self._token_cache)
+        self._save_snapshot(snap)
+        self._update_state(snap)
+
+        if quiet:
             return None
-        return self._load_snapshot(name, paths[-2])
+
+        return build_digest(context_name, snap, self.root, budget, format, token_counter)
+
+    # ─── Patch ────────────────────────────────────────────────────────────────
+
+    def patch(
+        self,
+        quiet: bool = False,
+        format: str = "markdown",
+        budget: Optional[int] = None,
+        token_counter: Optional[Callable[[str], int]] = None,
+    ) -> Tuple[Optional[Union[str, List[str]]], bool]:
+        """
+        Delta since last snap — emits diff, baseline unchanged.
+
+        Auto-promotes to snap if no baseline exists or diff exceeds threshold.
+
+        Args:
+            quiet: Suppress stdout output.
+            format: 'markdown', 'xml', or 'json'.
+            budget: Token budget per chunk.
+            token_counter: Optional custom token counting function.
+
+        Returns:
+            (output, auto_snapped) tuple.
+        """
+        latest = self._latest_snapshot()
+        if latest is None:
+            result = self.snap(quiet=quiet, format=format, budget=budget, token_counter=token_counter)
+            return result, True
+
+        context_name = self.root.name or "."
+        files = self._resolve_files()
+        current = build_snapshot(context_name, files, self.root, token_counter, self._token_cache)
+        diff = diff_snapshots(context_name, latest, current, self.root)
+
+        # Check auto-snap threshold
+        threshold = self._config.get("settings", {}).get("auto_snap_threshold", {})
+        threshold_files = threshold.get("files", 10)
+        threshold_tokens = threshold.get("tokens", 2000)
+
+        if (len(diff.changed_files) >= threshold_files
+                or abs(diff.tokens_changed) >= threshold_tokens):
+            self._save_snapshot(current)
+            self._update_state(current)
+            if quiet:
+                return None, True
+            result = build_digest(context_name, current, self.root, budget, format, token_counter)
+            return result, True
+
+        # Normal patch: emit diff, write patch.md, update state
+        diff_content = build_diff_digest(
+            context_name, diff, latest, self.root, budget, format, token_counter
+        )
+
+        if isinstance(diff_content, list):
+            patch_text = "\n\n---\n\n".join(diff_content)
+        else:
+            patch_text = diff_content or ""
+        (self.chuck_dir / self.PATCH_FILE).write_text(patch_text, encoding="utf-8")
+
+        self._update_state(latest, diff)
+
+        if quiet:
+            return None, False
+
+        return diff_content, False
 
     # ─── Diff ─────────────────────────────────────────────────────────────────
 
     def diff(
         self,
-        name: str,
-        from_snapshot: Optional[str] = None,
-        to_snapshot: Optional[str] = None,
         token_counter: Optional[Callable[[str], int]] = None,
     ) -> SnapshotDiff:
         """
-        Compare snapshots. Defaults: from=previous snapshot, to=current working state.
-        Pass snapshot timestamps to compare specific snapshots.
+        Compute metadata diff from last snap to current state.
+
+        Raises:
+            NoSnapshotError: If no baseline snapshot exists.
         """
-        self._get_context_def(name)  # validates context exists
+        latest = self._latest_snapshot()
+        if latest is None:
+            raise NoSnapshotError("No snapshot exists. Run: chuck snap")
 
-        if to_snapshot is None:
-            # Take a fresh snapshot of current state without persisting
-            ctx_def = self._get_context_def(name)
-            files = ctx_def.resolve_files(self.root, self.root / ".chuckignore")
-            to_snap = build_snapshot(name, files, self.root, token_counter, self._token_cache)
-        else:
-            to_snap = self._find_snapshot_by_ts(name, to_snapshot)
-
-        if from_snapshot is None:
-            from_snap = self._latest_snapshot(name)
-        else:
-            from_snap = self._find_snapshot_by_ts(name, from_snapshot)
-
-        return diff_snapshots(name, from_snap, to_snap, self.root)
-
-    def _find_snapshot_by_ts(self, name: str, ts: str) -> Optional[Snapshot]:
-        safe_ts = ts.replace(":", "-")
-        paths = self._list_snapshot_paths(name)
-        for p in paths:
-            if safe_ts in p.stem:
-                return self._load_snapshot(name, p)
-        raise ChuckError(f"Snapshot '{ts}' not found for context '{name}'.")
-
-    # ─── Digest ───────────────────────────────────────────────────────────────
-
-    def digest(
-        self,
-        name: str,
-        token_budget: Optional[int] = None,
-        format: str = "markdown",
-        token_counter: Optional[Callable[[str], int]] = None,
-    ) -> Union[str, List[str]]:
-        """Produce a digest of the named context from the latest snapshot."""
-        snap = self._latest_snapshot(name)
-        if snap is None:
-            raise NoSnapshotError(
-                f"No snapshot for context '{name}'. Run chuck.snapshot('{name}') first."
-            )
-        return build_digest(
-            context_name=name,
-            snapshot=snap,
-            root=self.root,
-            token_budget=token_budget,
-            format=format,
-            token_counter=token_counter,
-        )
-
-    def diff_digest(
-        self,
-        name: str,
-        token_budget: Optional[int] = None,
-        format: str = "markdown",
-        token_counter: Optional[Callable[[str], int]] = None,
-    ) -> Union[str, List[str]]:
-        """Produce a digest of only what changed since the last snapshot."""
-        snap = self._latest_snapshot(name)
-        if snap is None:
-            raise NoSnapshotError(
-                f"No snapshot for context '{name}'. Run chuck.snapshot('{name}') first."
-            )
-        diff = self.diff(name, token_counter=token_counter)
-        return build_diff_digest(
-            context_name=name,
-            diff=diff,
-            snapshot=snap,
-            root=self.root,
-            token_budget=token_budget,
-            format=format,
-            token_counter=token_counter,
-        )
+        context_name = self.root.name or "."
+        files = self._resolve_files()
+        current = build_snapshot(context_name, files, self.root, token_counter, self._token_cache)
+        return diff_snapshots(context_name, latest, current, self.root)
 
     # ─── Status ───────────────────────────────────────────────────────────────
 
-    def status(self, name: Optional[str] = None) -> Dict:
-        """Return metadata about a context (or all contexts)."""
-        if name is not None:
-            return self._context_status(name)
-        return {n: self._context_status(n) for n in self.contexts()}
+    def status(self) -> Dict:
+        """Return metadata about this Chuck instance."""
+        snap = self._latest_snapshot()
+        snap_count = len(self._list_snapshot_paths())
 
-    def _context_status(self, name: str) -> Dict:
-        ctx_def = self._get_context_def(name)
-        snap = self._latest_snapshot(name)
-        snap_paths = self._list_snapshot_paths(name)
+        changes = None
+        state_path = self.chuck_dir / self.STATE_FILE
+        if state_path.exists():
+            try:
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                changes = state.get("changes_since_snap")
+            except (json.JSONDecodeError, OSError):
+                pass
 
-        current_files = ctx_def.resolve_files(self.root, self.root / ".chuckignore")
-        current_count = len(current_files)
-
-        result = {
-            "name": name,
-            "paths": ctx_def.paths,
-            "file_count": current_count,
-            "snapshot_count": len(snap_paths),
-            "last_snapshot": snap.timestamp if snap else None,
+        return {
+            "root": str(self.root),
+            "file_count": snap.file_count if snap else 0,
             "total_tokens": snap.total_tokens if snap else 0,
-            "files_changed_since_snapshot": None,
+            "last_snapshot": snap.timestamp if snap else None,
+            "snapshot_count": snap_count,
+            "changes_since_snap": changes,
         }
-
-        if snap:
-            diff = self.diff(name)
-            result["files_changed_since_snapshot"] = len(diff.changed_files)
-
-        return result
 
     # ─── Reset ────────────────────────────────────────────────────────────────
 
-    def reset(self, name: Optional[str] = None):
-        """Remove snapshots for a context (or all contexts). Does not delete source files."""
+    def reset(self):
+        """Clear all snapshots, manifest, state, and patch files."""
         import shutil
-        targets = [name] if name else self.contexts()
-        for ctx_name in targets:
-            snap_dir = self._snapshots_dir(ctx_name)
-            if snap_dir.exists():
-                shutil.rmtree(snap_dir)
-                snap_dir.mkdir(parents=True, exist_ok=True)
-            manifest = self._manifest_path(ctx_name)
-            if manifest.exists():
-                manifest.unlink()
+        snap_dir = self._snapshots_dir()
+        if snap_dir.exists():
+            shutil.rmtree(snap_dir)
+            snap_dir.mkdir(parents=True, exist_ok=True)
+        for fname in [self.MANIFEST_FILE, self.STATE_FILE, self.PATCH_FILE]:
+            p = self.chuck_dir / fname
+            if p.exists():
+                p.unlink()
 
-    # ─── Docs generation ─────────────────────────────────────────────────────
+    # ─── Integrate ────────────────────────────────────────────────────────────
 
-    def docs(self, name: str) -> Dict[str, str]:
+    def integrate(self, agent: str) -> Dict[str, str]:
         """
-        Generate CHUCK.md (human-readable) and AGENTS.md (LLM-optimized) at project root.
-        Returns dict with paths to generated files.
+        Generate agent-specific integration files at the project root.
+
+        Args:
+            agent: One of 'claude', 'goose', 'agents'.
+
+        Returns:
+            Dict mapping keys to file paths written.
+
+        Raises:
+            ChuckError: If agent is not recognized.
         """
-        ctx_def = self._get_context_def(name)
-        snap = self._latest_snapshot(name)
-
-        # Build file tree
-        files = ctx_def.resolve_files(self.root, self.root / ".chuckignore")
-        tree_lines = []
-        for f in sorted(files):
-            try:
-                rel = f.relative_to(self.root)
-            except ValueError:
-                rel = f
-            token_info = ""
-            if snap and rel.as_posix() in snap.files:
-                token_info = f" ({snap.files[rel.as_posix()].tokens} tokens)"
-            tree_lines.append(f"  {rel}{token_info}")
-
-        # CHUCK.md — human-readable summary
-        chuck_md_lines = [
-            f"# Chuck Context: {name}",
-            "",
-            f"Generated: {datetime.now(timezone.utc).isoformat()}",
-            f"Files: {len(files)}",
-            f"Total tokens: {snap.total_tokens if snap else 'not snapshotted'}",
-            f"Last snapshot: {snap.timestamp if snap else 'none'}",
-            "",
-            "## File Tree",
-            "",
-            *tree_lines,
-            "",
-        ]
-
-        if snap:
-            diff = self.diff(name)
-            if diff.has_changes:
-                chuck_md_lines += [
-                    "## Changes Since Last Snapshot",
-                    "",
-                    f"- Added: {len(diff.added)} files",
-                    f"- Removed: {len(diff.removed)} files",
-                    f"- Modified: {len(diff.modified)} files",
-                    "",
-                ]
-
-        chuck_md = "\n".join(chuck_md_lines)
-        chuck_path = self.root / "CHUCK.md"
-        chuck_path.write_text(chuck_md, encoding="utf-8")
-
-        # AGENTS.md — machine-readable, LLM-optimized
-        digest_content = self.digest(name, format="markdown") if snap else (
-            f"# Context: {name}\n\nNo snapshot taken yet. Run: chuck snap {name}\n"
+        chuck_section = (
+            "## Chuck Context\n\n"
+            "This project uses Chuck for context management.\n\n"
+            f"- State: `.{self.CHUCK_DIR}/{self.STATE_FILE}` — snapshot metadata and change counts\n"
+            f"- Patch: `.{self.CHUCK_DIR}/{self.PATCH_FILE}` — what changed since last snap\n"
+            f"- Full context: `.{self.CHUCK_DIR}/{self.MANIFEST_FILE}` — complete snapshot\n\n"
+            "On each message, check the patch first. Read the full context only if the\n"
+            "patch is too large to reason about, or if you have no prior context.\n"
         )
-        if isinstance(digest_content, list):
-            digest_content = digest_content[0]  # First chunk for AGENTS.md
 
-        agents_path = self.root / "AGENTS.md"
-        agents_path.write_text(digest_content, encoding="utf-8")
+        written = {}
 
-        return {
-            "chuck_md": str(chuck_path),
-            "agents_md": str(agents_path),
-        }
+        if agent == "claude":
+            target = self.root / "CLAUDE.md"
+            marker = "## Chuck Context"
+            if target.exists():
+                content = target.read_text(encoding="utf-8")
+                if marker not in content:
+                    content = content.rstrip() + "\n\n" + chuck_section
+                    target.write_text(content, encoding="utf-8")
+            else:
+                target.write_text(chuck_section, encoding="utf-8")
+            written["claude_md"] = str(target)
+
+        elif agent == "goose":
+            target = self.root / ".goose" / "context.md"
+            target.parent.mkdir(exist_ok=True)
+            target.write_text(chuck_section, encoding="utf-8")
+            written["goose_context"] = str(target)
+
+        elif agent == "agents":
+            target = self.root / "AGENTS.md"
+            target.write_text(chuck_section, encoding="utf-8")
+            written["agents_md"] = str(target)
+
+        else:
+            raise ChuckError(
+                f"Unknown agent '{agent}'. Supported: claude, goose, agents"
+            )
+
+        return written
+
+    # ─── ls ───────────────────────────────────────────────────────────────────
+
+    @classmethod
+    def ls(cls, path: str = ".") -> List[Path]:
+        """Find all Chuck instances (directories with .chuck/) under path."""
+        root = Path(path).resolve()
+        instances = []
+        try:
+            for chuck_dir in sorted(root.rglob(".chuck")):
+                if chuck_dir.is_dir() and (chuck_dir / cls.CONFIG_FILE).exists():
+                    instances.append(chuck_dir.parent)
+        except (OSError, PermissionError):
+            pass
+        return instances
