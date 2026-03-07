@@ -1,0 +1,14 @@
+benchmark_tasks/
+.benchmark_logs/
+.aider_benchmark_logs/
+.claude_benchmark_logs/
+.claude_api_benchmark_logs/
+.st8/
+.aider*
+*.sh
+*.csv
+*.md
+*.json
+run_*.py
+score_reports.py
+analyze_benchmark.py

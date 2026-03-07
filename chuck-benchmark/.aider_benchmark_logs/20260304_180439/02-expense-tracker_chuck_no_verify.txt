@@ -1,0 +1,5 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added expense #1:   #001 2026-03-04  food        $   12.50  lunch
+Added expense #2:   #002 2026-03-04  transport   $   45.00  taxi to airport
+Added expense #3:   #003 2026-03-04  food        $    8.99  coffee and snack

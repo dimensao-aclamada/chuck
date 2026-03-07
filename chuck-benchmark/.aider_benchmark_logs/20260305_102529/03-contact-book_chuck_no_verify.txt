@@ -1,0 +1,5 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added contact #1: Alice Smith
+Added contact #2: Bob Jones
+Added contact #3: Carol Wu

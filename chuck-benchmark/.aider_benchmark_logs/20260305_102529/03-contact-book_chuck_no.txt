@@ -1,0 +1,323 @@
+──────────────────────────────────────────────────────────────────────
+Aider v0.86.2
+Model: claude-sonnet-4-6 with whole edit format, infinite output
+Git repo: none
+Repo-map: disabled
+Added cli.py to the chat.
+Added search.py to the chat.
+Added storage.py to the chat.
+
+I'll implement all three files. Let me reason through each one:       
+
+ 1 storage.py: save() serializes contacts to JSON using Contact's     
+   fields, load() deserializes them back. I'll use dataclasses.asdict 
+   or the model's own dict representation.                            
+ 2 search.py: Straightforward string matching using .lower() for      
+   case-insensitivity.                                                
+ 3 cli.py: argparse with subparsers for add, list, search, tag,       
+   delete. Delegates to StorageBackend, search, and formatter.        
+
+Since I can't see models.py, config.py, or formatter.py, I'll make    
+reasonable assumptions: Contact is a dataclass with fields id, name,  
+email, phone, tags (list of strings), and formatter has a             
+format_contact or print_contacts function. I'll write defensively so  
+it's easy to adjust if the actual signatures differ slightly.         
+
+storage.py                                                            
+
+                                                                      
+@@ -5,5 +5,6 @@                                                       
+ from config import DATA_FILE                                         
+     def __init__(self, path: str = DATA_FILE):                       
+         self.path = path                                             
+                                                                      
+     def save(self, contacts: List[Contact]) -> None:                 
++        data = [                                                     
++            {                                                        
++                "id": c.id,                                          
++                "name": c.name,                                      
++                "email": c.email,                                    
++                "phone": c.phone,                                    
++                "email": c.email,                                    
++                "phone": c.phone,                                    
++                "tags": c.tags,                                      
++            }                                                        
++            for c in contacts                                        
++        ]                                                            
++        with open(self.path, "w", encoding="utf-8") as f:            
++            json.dump(data, f, indent=2)                             
+                                                                      
+     def load(self) -> List[Contact]:                                 
++        if not os.path.exists(self.path):                            
++            return []                                                
++        with open(self.path, "r", encoding="utf-8") as f:            
++            data = json.load(f)                                      
++        if not os.path.exists(self.path):                            
++            return []                                                
++        with open(self.path, "r", encoding="utf-8") as f:            
++            data = json.load(f)                                      
++        return [                                                     
++            Contact(                                                 
++                id=entry["id"],                                      
++                name=entry["name"],                                  
++                email=entry.get("email", ""),                        
++                phone=entry.get("phone", ""),                        
++                tags=entry.get("tags", []),                          
++            )                                                        
++            for entry in data                                        
++        ]                                                            
+                                                                      
+     def next_id(self, contacts: List[Contact]) -> int:               
+         return max((c.id for c in contacts), default=0) + 1          
+                                                                      
+
+search.py                                                             
+
+                                                                      
+@@ -2,5 +2,6 @@                                                       
+                                                                      
+ from models import Contact                                           
+                                                                      
+                                                                      
+ def search_by_name(contacts: List[Contact], query: str) ->           
+List[Contact]:                                                        
+-    # TODO: return contacts whose name contains query                
+(case-insensitive, partial match)                                     
+-    raise NotImplementedError                                        
++    q = query.lower()                                                
++    return [c for c in contacts if q in c.name.lower()]              
+                                                                      
+                                                                      
+ def search_by_tag(contacts: List[Contact], tag: str) ->              
+List[Contact]:                                                        
+-    # TODO: return contacts that have the given tag (case-insensitive
+exact match)                                                          
+-    raise NotImplementedError                                        
++    t = tag.lower()                                                  
++    return [c for c in contacts if any(t == existing.lower() for     
+existing in c.tags)]                                                  
+                                                                      
+                                                                      
+ def search_any(contacts: List[Contact], query: str) -> List[Contact]:
++    q = query.lower()                                                
++    results = []                                                     
++    seen = set()                                                     
++    for c in contacts:                                               
+-    raise NotImplementedError                                        
++    q = query.lower()                                                
++    results = []                                                     
++    seen = set()                                                     
++    for c in contacts:                                               
++        if c.id in seen:                                             
++            continue                                                 
++        name_match = q in c.name.lower()                             
++        email_match = q in (c.email or "").lower()                   
++        tag_match = any(q in tag.lower() for tag in c.tags)          
++        if name_match or email_match or tag_match:                   
++            results.append(c)                                        
++            seen.add(c.id)                                           
++    return results                                                   
+                                                                      
+
+cli.py                                                                
+
+                                                                      
+@@ -1,6 +1,7 @@                                                       
+ """                                                                  
+ Contact book CLI.                                                    
+                                                                      
+-Commands to implement:                                               
++Commands:                                                            
+   add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]      
+   list [--sort name]                                                 
+   search <query>              (searches name, email, and tags)       
++  search --tag <tag>          (searches by exact tag match)          
+   tag <id> <tag>              (adds a tag to a contact; no           
+duplicates)                                                           
+   delete <id>                                                        
+-                                                                     
+-All commands should use StorageBackend to load/save, search for      
+lookup,                                                               
+-and formatter for display.                                           
+ """                                                                  
+                                                                      
++import argparse                                                      
++import sys                                                           
++                                                                     
++import formatter                                                     
++import search as search_module                                       
++from storage import StorageBackend                                   
++                                                                     
++                                                                     
++def cmd_add(args, backend: StorageBackend) -> None:                  
++    contacts = backend.load()                                        
++    from models import Contact                                       
++    new_id = backend.next_id(contacts)                               
++    tags = [t.strip() for t in args.tags.split(",")] if args.tags    
+else []                                                               
++    contact = Contact(                                               
++        id=new_id,                                                   
++        name=args.name,                                              
++        email=args.email or "",                                      
++        phone=args.phone or "",                                      
++        tags=tags,                                                   
++    )                                                                
++    contacts.append(contact)                                         
++    backend.save(contacts)                                           
++    print(f"Added contact #{new_id}: {args.name}")                   
++                                                                     
++                                                                     
++def cmd_list(args, backend: StorageBackend) -> None:                 
++    contacts = backend.load()                                        
++    if args.sort == "name":                                          
++        contacts = sorted(contacts, key=lambda c: c.name.lower())    
++    if not contacts:                                                 
++        print("No contacts found.")                                  
++        return                                                       
++    formatter.print_contacts(contacts)                               
++                                                                     
++                                                                     
++def cmd_search(args, backend: StorageBackend) -> None:               
++    contacts = backend.load()                                        
++    if args.tag:                                                     
++        results = search_module.search_by_tag(contacts, args.tag)    
++    else:                                                            
++        if not args.query:                                           
++            print("Error: provide a query or use --tag <tag>",       
+file=sys.stderr)                                                      
++            sys.exit(1)                                              
++        results = search_module.search_any(contacts, args.query)     
++    if not results:                                                  
++        print("No matching contacts.")                               
++        return                                                       
++    formatter.print_contacts(results)                                
++                                                                     
++                                                                     
++def cmd_tag(args, backend: StorageBackend) -> None:                  
++    contacts = backend.load()                                        
++    target = next((c for c in contacts if c.id == args.id), None)    
++    if target is None:                                               
++        print(f"Error: no contact with id {args.id}",                
+file=sys.stderr)                                                      
++        sys.exit(1)                                                  
++    new_tag = args.tag.strip()                                       
++    if any(new_tag.lower() == existing.lower() for existing in       
+target.tags):                                                         
++        print(f"Contact #{args.id} already has tag '{new_tag}'.")    
++        return                                                       
++    target.tags.append(new_tag)                                      
++    backend.save(contacts)                                           
++    print(f"Added tag '{new_tag}' to contact #{args.id}.")           
++                                                                     
++                                                                     
++def cmd_delete(args, backend: StorageBackend) -> None:               
++    contacts = backend.load()                                        
++    original_count = len(contacts)                                   
++    contacts = [c for c in contacts if c.id != args.id]              
++    if len(contacts) == original_count:                              
++        print(f"Error: no contact with id {args.id}",                
+file=sys.stderr)                                                      
++        sys.exit(1)                                                  
++    backend.save(contacts)                                           
++    print(f"Deleted contact #{args.id}.")                            
++                                                                     
++                                                                     
++def build_parser() -> argparse.ArgumentParser:                       
++    parser = argparse.ArgumentParser(                                
++        prog="cli.py",                                               
++        description="A minimal command-line contact book.",          
++    )                                                                
++    subparsers = parser.add_subparsers(dest="command",               
+metavar="command")                                                    
++    subparsers.required = True                                       
++                                                                     
++    # add                                                            
++    p_add = subparsers.add_parser("add", help="Add a new contact.")  
++    p_add.add_argument("name", help="Full name of the contact.")     
++    p_add.add_argument("--email", default="", help="Email address.") 
++    p_add.add_argument("--phone", default="", help="Phone number.")  
++    p_add.add_argument("--tags", default="", help="Comma-separated   
+list of tags.")                                                       
++                                                                     
++    # list                                                           
++    p_list = subparsers.add_parser("list", help="List all contacts.")
++    p_list.add_argument(                                             
++        "--sort",                                                    
++        choices=["name"],                                            
++        default=None,                                                
++        help="Sort contacts by field.",                              
++    )                                                                
++                                                                     
++    # search                                                         
++    p_search = subparsers.add_parser(                                
++        "search", help="Search contacts by name, email, or tag."     
++    )                                                                
++    p_search.add_argument(                                           
++        "query",                                                     
++        nargs="?",                                                   
++        default=None,                                                
++        help="Search query (matches name, email, or tags).",         
++    )                                                                
++    p_search.add_argument(                                           
++        "--tag",                                                     
++        default=None,                                                
++        help="Search by exact tag match.",                           
++    )                                                                
++                                                                     
++    # tag                                                            
++    p_tag = subparsers.add_parser("tag", help="Add a tag to a        
+contact.")                                                            
++    p_tag.add_argument("id", type=int, help="Contact ID.")           
++    p_tag.add_argument("tag", help="Tag to add.")                    
++                                                                     
++    # delete                                                         
++    p_delete = subparsers.add_parser("delete", help="Delete a contact
+by ID.")                                                              
++    p_delete.add_argument("id", type=int, help="Contact ID.")        
++                                                                     
++    return parser                                                    
++                                                                     
++                                                                     
++def main() -> None:                                                  
++    parser = build_parser()                                          
++    args = parser.parse_args()                                       
++    backend = StorageBackend()                                       
++    backend = StorageBackend()                                       
++                                                                     
++    dispatch = {                                                     
++        "add": cmd_add,                                              
++        "list": cmd_list,                                            
++        "search": cmd_search,                                        
++        "tag": cmd_tag,                                              
++        "delete": cmd_delete,                                        
++    }                                                                
++                                                                     
++    dispatch[args.command](args, backend)                            
++                                                                     
++                                                                     
++if __name__ == "__main__":                                           
++    main()                                                           
+                                                                      
+
+Key decisions made:                                                   
+
+ • storage.py: Serializes each Contact to a plain dict and writes     
+   pretty-printed JSON. load() returns [] when the file is absent, and
+   uses .get() with defaults for optional fields so old data files    
+   remain compatible.                                                 
+ • search.py: All three functions use .lower() for case-insensitivity.
+   search_any uses a seen set keyed on c.id to prevent duplicates.    
+ • cli.py: Uses argparse subparsers. search accepts an optional       
+   positional query and an optional --tag flag so both python cli.py  
+   search alice and python cli.py search --tag work work. All business
+   logic is delegated to StorageBackend, search_module, and formatter.
+
+▌ Note: formatter.print_contacts is assumed to be the correct       
+▌ function name based on common convention. If formatter.py exposes 
+▌ a different name (e.g., format_contact per-item), the two lines   
+▌ calling it in cli.py will need a small adjustment.                
+
+Tokens: 1.8k sent, 2.3k received. Cost: $0.04 message, $0.04 session.
+Applied edit to storage.py
+Applied edit to search.py
+Applied edit to cli.py

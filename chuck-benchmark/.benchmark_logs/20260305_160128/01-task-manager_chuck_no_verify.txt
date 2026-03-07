@@ -1,0 +1,7 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added task #1: Buy milk
+Added task #2: Write report
+Marked task #1 as done
+
+=== All commands passed ===

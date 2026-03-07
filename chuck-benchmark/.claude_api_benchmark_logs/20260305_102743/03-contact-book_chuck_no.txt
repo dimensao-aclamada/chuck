@@ -1,0 +1,209 @@
+### storage.py
+```python
+import json
+import os
+from typing import List
+
+from config import DATA_FILE
+from models import Contact
+
+
+class StorageBackend:
+    def __init__(self, path: str = DATA_FILE):
+        self.path = path
+
+    def save(self, contacts: List[Contact]) -> None:
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump([c.to_dict() for c in contacts], f, indent=2)
+
+    def load(self) -> List[Contact]:
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return [Contact.from_dict(item) for item in data]
+
+    def next_id(self, contacts: List[Contact]) -> int:
+        return max((c.id for c in contacts), default=0) + 1
+```
+
+### search.py
+```python
+from typing import List
+
+from models import Contact
+
+
+def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+    q = query.lower()
+    return [c for c in contacts if q in c.name.lower()]
+
+
+def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+    t = tag.lower()
+    return [c for c in contacts if any(t == existing.lower() for existing in c.tags)]
+
+
+def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    q = query.lower()
+    results = []
+    for c in contacts:
+        if q in c.name.lower():
+            results.append(c)
+            continue
+        if q in c.email.lower():
+            results.append(c)
+            continue
+        if any(q in tag.lower() for tag in c.tags):
+            results.append(c)
+    return results
+```
+
+### cli.py
+```python
+"""
+Contact book CLI.
+
+Commands:
+  add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]
+  list [--sort name]
+  search <query>              (searches name, email, and tags)
+  search --tag TAG            (searches by exact tag match)
+  tag <id> <tag>              (adds a tag to a contact; no duplicates)
+  delete <id>
+"""
+
+import argparse
+import sys
+
+import formatter
+import search as search_module
+from storage import StorageBackend
+
+
+def cmd_add(args, store: StorageBackend) -> None:
+    contacts = store.load()
+    from models import Contact
+    new_id = store.next_id(contacts)
+    tags = []
+    if args.tags:
+        tags = [t.strip() for t in args.tags.split(",") if t.strip()]
+    contact = Contact(
+        id=new_id,
+        name=args.name,
+        email=args.email or "",
+        phone=args.phone or "",
+        tags=tags,
+    )
+    contacts.append(contact)
+    store.save(contacts)
+    print(f"Contact added:")
+    print(formatter.format_contact(contact))
+
+
+def cmd_list(args, store: StorageBackend) -> None:
+    contacts = store.load()
+    if args.sort == "name":
+        contacts = sorted(contacts, key=lambda c: c.name.lower())
+    print(formatter.format_contact_list(contacts, header="All Contacts"))
+
+
+def cmd_search(args, store: StorageBackend) -> None:
+    contacts = store.load()
+    if args.tag:
+        results = search_module.search_by_tag(contacts, args.tag)
+        header = f"Contacts tagged '{args.tag}'"
+    else:
+        if not args.query:
+            print("Error: provide a query or --tag TAG", file=sys.stderr)
+            sys.exit(1)
+        results = search_module.search_any(contacts, args.query)
+        header = f"Search results for '{args.query}'"
+    print(formatter.format_contact_list(results, header=header))
+
+
+def cmd_tag(args, store: StorageBackend) -> None:
+    contacts = store.load()
+    contact_id = args.id
+    new_tag = args.tag_value
+    for c in contacts:
+        if c.id == contact_id:
+            if new_tag.lower() in [t.lower() for t in c.tags]:
+                print(f"Tag '{new_tag}' already exists on contact #{contact_id:03d}.")
+                return
+            c.tags.append(new_tag)
+            store.save(contacts)
+            print(f"Tag '{new_tag}' added to contact:")
+            print(formatter.format_contact(c))
+            return
+    print(f"Error: no contact with id {contact_id}", file=sys.stderr)
+    sys.exit(1)
+
+
+def cmd_delete(args, store: StorageBackend) -> None:
+    contacts = store.load()
+    contact_id = args.id
+    new_contacts = [c for c in contacts if c.id != contact_id]
+    if len(new_contacts) == len(contacts):
+        print(f"Error: no contact with id {contact_id}", file=sys.stderr)
+        sys.exit(1)
+    store.save(new_contacts)
+    print(f"Contact #{contact_id:03d} deleted.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="cli.py",
+        description="A minimal command-line contact book.",
+    )
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
+    subparsers.required = True
+
+    # add
+    add_parser = subparsers.add_parser("add", help="Add a new contact")
+    add_parser.add_argument("name", help="Full name of the contact")
+    add_parser.add_argument("--email", default="", help="Email address")
+    add_parser.add_argument("--phone", default="", help="Phone number")
+    add_parser.add_argument("--tags", default="", help="Comma-separated list of tags")
+
+    # list
+    list_parser = subparsers.add_parser("list", help="List all contacts")
+    list_parser.add_argument(
+        "--sort", choices=["name"], default=None, help="Sort order"
+    )
+
+    # search
+    search_parser = subparsers.add_parser("search", help="Search contacts")
+    search_parser.add_argument(
+        "query", nargs="?", default=None, help="Search query (name, email, or tag)"
+    )
+    search_parser.add_argument(
+        "--tag", default=None, help="Search by exact tag match"
+    )
+
+    # tag
+    tag_parser = subparsers.add_parser("tag", help="Add a tag to a contact")
+    tag_parser.add_argument("id", type=int, help="Contact ID")
+    tag_parser.add_argument("tag_value", metavar="tag", help="Tag to add")
+
+    # delete
+    delete_parser = subparsers.add_parser("delete", help="Delete a contact")
+    delete_parser.add_argument("id", type=int, help="Contact ID")
+
+    args = parser.parse_args()
+    store = StorageBackend()
+
+    dispatch = {
+        "add": cmd_add,
+        "list": cmd_list,
+        "search": cmd_search,
+        "tag": cmd_tag,
+        "delete": cmd_delete,
+    }
+
+    dispatch[args.command](args, store)
+
+
+if __name__ == "__main__":
+    main()
+```

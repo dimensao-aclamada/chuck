@@ -1,0 +1,10 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added book #1: 'The Pragmatic Programmer' by David Thomas
+Added book #2: 'Clean Code' by Robert Martin
+Added book #3: 'Dune' by Frank Herbert
+Started reading 'The Pragmatic Programmer' on 2026-03-05.
+Finished 'The Pragmatic Programmer' on 2026-03-05.
+Rated 'The Pragmatic Programmer' 5/5.
+
+=== All commands passed ===

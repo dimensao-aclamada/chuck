@@ -1,0 +1,16 @@
+All commands work correctly. Here's a summary of what was implemented:
+
+**`storage.py`**
+- `save()`: serializes contacts to JSON and writes to file
+- `load()`: reads JSON file and deserializes into `Contact` objects; returns `[]` if file missing
+
+**`search.py`**
+- `search_by_name()`: case-insensitive substring match on name
+- `search_by_tag()`: case-insensitive exact match on any tag
+- `search_any()`: case-insensitive partial match across name, email, and tags — no duplicates
+
+**`cli.py`**
+- Five subcommands via `argparse`: `add`, `list`, `search`, `tag`, `delete`
+- `search` accepts either a positional query (uses `search_any`) or `--tag` (uses `search_by_tag`)
+- `tag` skips adding if the tag already exists
+- All display goes through `formatter`, all persistence through `StorageBackend`

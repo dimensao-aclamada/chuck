@@ -1,0 +1,216 @@
+### storage.py
+```python
+import json
+import os
+from typing import List
+from models import Task
+from config import DATA_FILE
+
+
+class StorageBackend:
+    def __init__(self, path: str = DATA_FILE):
+        self.path = path
+
+    def save(self, tasks: List[Task]) -> None:
+        data = [task.to_dict() for task in tasks]
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+
+    def load(self) -> List[Task]:
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return [Task.from_dict(item) for item in data]
+
+    def next_id(self, tasks: List[Task]) -> int:
+        return max((t.id for t in tasks), default=0) + 1
+```
+
+### filters.py
+```python
+from typing import List, Optional
+from datetime import date
+from models import Task
+
+
+def filter_by_status(tasks: List[Task], status: str) -> List[Task]:
+    return [task for task in tasks if task.status == status]
+
+
+def filter_by_project(tasks: List[Task], project: str) -> List[Task]:
+    return [task for task in tasks if task.project == project]
+
+
+def sort_tasks(tasks: List[Task], key: str = "id") -> List[Task]:
+    if key == "id":
+        return sorted(tasks, key=lambda t: t.id)
+    elif key == "due":
+        # Tasks with no due date sort last
+        return sorted(tasks, key=lambda t: (t.due is None, t.due or date.max))
+    elif key == "project":
+        return sorted(tasks, key=lambda t: t.project)
+    else:
+        return sorted(tasks, key=lambda t: t.id)
+```
+
+### cli.py
+```python
+"""
+Task manager CLI.
+
+Commands to implement:
+  add <title> [--project PROJECT] [--due YYYY-MM-DD] [--notes TEXT]
+  list [--project PROJECT] [--status STATUS] [--sort FIELD]
+  done <task_id>
+
+All commands should use StorageBackend to load/save, filters for filtering,
+and formatter for display.
+"""
+
+import argparse
+import sys
+from datetime import date
+
+from config import DATE_FORMAT, DEFAULT_PROJECT, STATUSES
+from storage import StorageBackend
+import filters
+import formatter
+
+
+def cmd_add(args):
+    storage = StorageBackend()
+    tasks = storage.load()
+
+    due = None
+    if args.due:
+        try:
+            due = date.fromisoformat(args.due)
+        except ValueError:
+            print(f"Error: Invalid date format '{args.due}'. Use YYYY-MM-DD.", file=sys.stderr)
+            sys.exit(1)
+
+    task_id = storage.next_id(tasks)
+    from models import Task
+    task = Task(
+        id=task_id,
+        title=args.title,
+        project=args.project,
+        due=due,
+        notes=args.notes or "",
+    )
+    tasks.append(task)
+    storage.save(tasks)
+    print(f"Added task #{task_id:03d}: {task.title} [{task.project}]")
+
+
+def cmd_list(args):
+    storage = StorageBackend()
+    tasks = storage.load()
+
+    if args.project:
+        tasks = filters.filter_by_project(tasks, args.project)
+
+    if args.status:
+        if args.status not in STATUSES:
+            print(f"Error: Invalid status '{args.status}'. Choose from: {', '.join(STATUSES)}", file=sys.stderr)
+            sys.exit(1)
+        tasks = filters.filter_by_status(tasks, args.status)
+
+    sort_key = args.sort if args.sort else "id"
+    tasks = filters.sort_tasks(tasks, key=sort_key)
+
+    header_parts = ["Tasks"]
+    if args.project:
+        header_parts.append(f"project={args.project}")
+    if args.status:
+        header_parts.append(f"status={args.status}")
+    header = " | ".join(header_parts)
+
+    print(formatter.format_task_list(tasks, header=header))
+
+
+def cmd_done(args):
+    storage = StorageBackend()
+    tasks = storage.load()
+
+    task_id = args.task_id
+    matching = [t for t in tasks if t.id == task_id]
+
+    if not matching:
+        print(f"Error: No task found with id #{task_id:03d}.", file=sys.stderr)
+        sys.exit(1)
+
+    task = matching[0]
+    task.status = "done"
+    storage.save(tasks)
+    print(f"Marked task #{task.id:03d} as done: {task.title}")
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="cli.py",
+        description="Minimal command-line task manager",
+    )
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
+    subparsers.required = True
+
+    # --- add ---
+    add_parser = subparsers.add_parser("add", help="Add a new task")
+    add_parser.add_argument("title", help="Title of the task")
+    add_parser.add_argument(
+        "--project",
+        default=DEFAULT_PROJECT,
+        help=f"Project name (default: {DEFAULT_PROJECT})",
+    )
+    add_parser.add_argument(
+        "--due",
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="Due date in YYYY-MM-DD format",
+    )
+    add_parser.add_argument(
+        "--notes",
+        default="",
+        help="Optional notes for the task",
+    )
+    add_parser.set_defaults(func=cmd_add)
+
+    # --- list ---
+    list_parser = subparsers.add_parser("list", help="List tasks")
+    list_parser.add_argument(
+        "--project",
+        default=None,
+        help="Filter by project name",
+    )
+    list_parser.add_argument(
+        "--status",
+        default=None,
+        choices=STATUSES,
+        help="Filter by status",
+    )
+    list_parser.add_argument(
+        "--sort",
+        default="id",
+        choices=["id", "due", "project"],
+        help="Sort tasks by field (default: id)",
+    )
+    list_parser.set_defaults(func=cmd_list)
+
+    # --- done ---
+    done_parser = subparsers.add_parser("done", help="Mark a task as done")
+    done_parser.add_argument("task_id", type=int, help="ID of the task to mark as done")
+    done_parser.set_defaults(func=cmd_done)
+
+    return parser
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
+```

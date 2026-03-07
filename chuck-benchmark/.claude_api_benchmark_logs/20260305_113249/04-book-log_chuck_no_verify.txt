@@ -1,0 +1,20 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added: [1] The Pragmatic Programmer by David Thomas
+Added: [2] Clean Code by Robert Martin
+Added: [3] Dune by Frank Herbert
+FAIL [start-1]: command exited non-zero
+Traceback (most recent call last):
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 166, in <module>
+    main()
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 162, in main
+    handler(args, storage)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 66, in cmd_start
+    storage.save(books)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/storage.py", line 14, in save
+    data = [book.to_dict() for book in books]
+            ^^^^^^^^^^^^^^
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/models.py", line 25, in to_dict
+    "started": self.started.isoformat() if self.started else None,
+               ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'isoformat'. Did you mean: 'format'?

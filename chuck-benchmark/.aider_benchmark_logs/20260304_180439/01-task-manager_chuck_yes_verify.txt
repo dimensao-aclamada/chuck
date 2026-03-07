@@ -1,0 +1,6 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+
+
+FAIL [list shows Buy milk]: expected 'Buy milk' in output
+

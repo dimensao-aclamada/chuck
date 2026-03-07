@@ -1,0 +1,9 @@
+run_id,agent,task,chuck,verify_pass,duration_secs,model,tokens_sent,tokens_recv,cost_usd
+01-task-manager_chuck_no,claude-cli,01-task-manager,no,1,45,claude-sonnet-4-6,,,
+02-expense-tracker_chuck_no,claude-cli,02-expense-tracker,no,1,49,claude-sonnet-4-6,,,
+03-contact-book_chuck_no,claude-cli,03-contact-book,no,1,58,claude-sonnet-4-6,,,
+04-book-log_chuck_no,claude-cli,04-book-log,no,1,49,claude-sonnet-4-6,,,
+01-task-manager_chuck_yes,claude-cli,01-task-manager,yes,1,36,claude-sonnet-4-6,,,
+02-expense-tracker_chuck_yes,claude-cli,02-expense-tracker,yes,1,50,claude-sonnet-4-6,,,
+03-contact-book_chuck_yes,claude-cli,03-contact-book,yes,1,66,claude-sonnet-4-6,,,
+04-book-log_chuck_yes,claude-cli,04-book-log,yes,1,44,claude-sonnet-4-6,,,

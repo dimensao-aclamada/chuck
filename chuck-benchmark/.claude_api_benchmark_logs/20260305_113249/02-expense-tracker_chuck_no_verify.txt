@@ -1,0 +1,12 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+FAIL [add-1]: command exited non-zero
+Traceback (most recent call last):
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 227, in <module>
+    main()
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 216, in main
+    cmd_add(args, storage)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 52, in cmd_add
+    expense = Expense(
+              ^^^^^^^^
+TypeError: Expense.__init__() got an unexpected keyword argument 'desc'

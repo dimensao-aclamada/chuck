@@ -1,0 +1,10 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added book:   [ ] #001 The Pragmatic Programmer — David Thomas
+Added book:   [ ] #002 Clean Code — Robert Martin
+Added book:   [ ] #003 Dune — Frank Herbert
+Started reading:   [~] #001 The Pragmatic Programmer — David Thomas (started 2026-03-05)
+Finished reading:   [x] #001 The Pragmatic Programmer — David Thomas (finished 2026-03-05)
+Rated book:   [x] #001 The Pragmatic Programmer — David Thomas [*****] (finished 2026-03-05)
+
+=== All commands passed ===

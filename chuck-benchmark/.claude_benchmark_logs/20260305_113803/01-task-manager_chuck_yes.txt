@@ -1,0 +1,5 @@
+All three files are implemented:
+
+- **`storage.py`**: `save()` serializes tasks to JSON; `load()` deserializes from JSON or returns `[]` if file missing.
+- **`filters.py`**: `filter_by_status` and `filter_by_project` use list comprehensions; `sort_tasks` handles `id`/`due`/`project` with `None` due dates sorting last via tuple key.
+- **`cli.py`**: argparse with `add`, `list`, and `done` subcommands, delegating to `StorageBackend`, `filters`, and `formatter`.

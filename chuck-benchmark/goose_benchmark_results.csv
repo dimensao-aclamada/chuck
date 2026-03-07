@@ -1,0 +1,9 @@
+run_id,agent,task,chuck,verify_pass,duration_secs,model,tokens_sent,tokens_recv,cost_usd
+01-task-manager_chuck_no,goose,01-task-manager,no,1,423,goose,,,
+02-expense-tracker_chuck_no,goose,02-expense-tracker,no,0,432,goose,,,
+03-contact-book_chuck_no,goose,03-contact-book,no,1,849,goose,,,
+04-book-log_chuck_no,goose,04-book-log,no,1,373,goose,,,
+01-task-manager_chuck_yes,goose,01-task-manager,yes,1,984,goose,,,
+02-expense-tracker_chuck_yes,goose,02-expense-tracker,yes,1,636,goose,,,
+03-contact-book_chuck_yes,goose,03-contact-book,yes,1,317,goose,,,
+04-book-log_chuck_yes,goose,04-book-log,yes,1,267,goose,,,

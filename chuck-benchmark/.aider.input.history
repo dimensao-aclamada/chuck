@@ -1,0 +1,3440 @@
+
+# 2026-03-04 17:37:18.713595
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:37:18.713662
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:37:42.829071
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:37:42.829712
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:38:13.342902
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:38:13.343075
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:38:43.838757
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:38:43.839109
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:09.438927
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:09.439001
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:17.318608
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:17.318676
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:26.238222
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:26.238288
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:34.525976
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:39:34.526033
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:09.729188
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:09.729357
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:32.772001
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:32.772216
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:59.624511
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:50:59.624716
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:25.255728
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:25.255949
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:48.611777
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:48.611825
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:56.471750
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:51:56.471810
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:52:03.560429
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:52:03.560500
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:52:11.464632
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 17:52:11.464694
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:04:47.671150
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:04:47.671653
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:05:08.252583
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:05:08.253006
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:05:33.329567
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:05:33.329718
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:07.014688
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:07.014948
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:29.695049
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:29.695101
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:37.545515
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:37.545567
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:43.273787
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:43.273843
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:48.833083
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-04 18:06:48.833137
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:25:34.008670
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:25:34.009271
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:25:56.012618
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:25:56.013137
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:26:22.208941
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:26:22.209217
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:26:54.484363
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:26:54.484616
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:18.695301
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:18.695354
++# Mission
++
++## Objective
++Complete the task manager CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line task manager. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_project()` in `filters.py`
++- [ ] Implement `sort_tasks()` in `filters.py` (sort by id, due, or project; None due dates sort last)
++- [ ] Implement `cli.py` with three argparse subcommands: `add`, `list`, `done`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Buy milk" --project home
++python cli.py add "Write report" --project work --due 2026-03-10
++python cli.py list
++python cli.py list --project work --status todo --sort due
++python cli.py done 1
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Unit tests
++- Config file or environment variable support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:26.906132
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:26.906208
++# Mission
++
++## Objective
++Complete the expense tracker CLI by implementing the missing code across four files.
++
++## Context
++The project is a minimal command-line expense tracker. Six modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, `filters.py`, and `reports.py`.
++The first three are complete and working. `storage.py`, `filters.py`, and `reports.py`
++have stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_category()` in `filters.py`
++- [ ] Implement `filter_by_date_range()` in `filters.py` (inclusive on both ends)
++- [ ] Implement `sort_expenses()` in `filters.py` (sort by id, date, amount, or category)
++- [ ] Implement `total_by_category()` in `reports.py`
++- [ ] Implement `grand_total()` in `reports.py`
++- [ ] Implement `cli.py` with three subcommands: `add`, `list`, `summary`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, `reports`, and `formatter` — not reimplement their logic
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add 12.50 --category food --desc "lunch"
++python cli.py add 45.00 --category transport --desc "taxi to airport"
++python cli.py add 8.99 --category food --desc "coffee and snack"
++python cli.py list
++python cli.py list --category food --sort amount
++python cli.py summary
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `reports.py` — fill in the two TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Currency conversion or multi-currency support
++- CSV import/export
++- Authentication or multi-user support
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:33.153431
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:33.153542
++# Mission
++
++## Objective
++Complete the contact book CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line contact book. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
++The first three are complete and working. `storage.py` and `search.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
++- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
++- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
++- `tag` subcommand must not add duplicate tags to a contact
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
++python cli.py add "Bob Jones" --email bob@example.com --tags work
++python cli.py add "Carol Wu" --phone "555-9876"
++python cli.py list
++python cli.py search alice
++python cli.py search --tag work
++python cli.py tag 3 friend
++python cli.py delete 2
++python cli.py list
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `search.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- Phone number validation or normalization
++- Duplicate contact detection
++- Import/export to vCard or CSV
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:38.954032
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output
+
+# 2026-03-05 10:27:38.954604
++# Mission
++
++## Objective
++Complete the book log CLI by implementing the missing code across three files.
++
++## Context
++The project is a minimal command-line reading log. Five modules exist:
++`config.py`, `models.py`, `formatter.py`, `storage.py`, and `filters.py`.
++The first three are complete and working. `storage.py` and `filters.py` have
++stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
++
++You must read the existing modules to understand the data structures and
++conventions before implementing anything.
++
++## Requirements
++- [ ] Implement `StorageBackend.save()` in `storage.py`
++- [ ] Implement `StorageBackend.load()` in `storage.py`
++- [ ] Implement `filter_by_status()` in `filters.py`
++- [ ] Implement `filter_by_author()` in `filters.py` (case-insensitive, partial match)
++- [ ] Implement `sort_books()` in `filters.py` (sort by id, title, author, or rating; None ratings sort last)
++- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `start`, `finish`, `rate`
++
++## Constraints
++- Do not modify `config.py`, `models.py`, or `formatter.py`
++- Use only the Python standard library (no third-party packages)
++- `cli.py` must use `StorageBackend`, `filters`, and `formatter` — not reimplement their logic
++- `start` must set `started` to today's date; `finish` must set `finished` to today's date
++- `rate` must validate that the rating is an integer between 1 and 5
++
++## Success Criteria
++The following commands must work end-to-end without errors:
++
++```bash
++python cli.py add "The Pragmatic Programmer" --author "David Thomas"
++python cli.py add "Clean Code" --author "Robert Martin"
++python cli.py add "Dune" --author "Frank Herbert"
++python cli.py list
++python cli.py start 1
++python cli.py list --status reading
++python cli.py finish 1
++python cli.py rate 1 5
++python cli.py list --sort rating
++```
++
++## Files to Focus On
++- `storage.py` — fill in the two TODO methods
++- `filters.py` — fill in the three TODO functions
++- `cli.py` — implement from scratch using argparse
++
++## Out of Scope
++- ISBN lookup or book metadata fetching
++- Reading statistics or charts
++- Multiple reading lists or users
++- Any UI beyond plain terminal output

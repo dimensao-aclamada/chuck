@@ -1,0 +1,18 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added task #1: Buy milk
+FAIL [add-2]: command exited non-zero
+Traceback (most recent call last):
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 111, in <module>
+    main()
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 107, in main
+    args.func(args)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 34, in cmd_add
+    storage.save(tasks)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/storage.py", line 13, in save
+    data = [task.to_dict() for task in tasks]
+            ^^^^^^^^^^^^^^
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/models.py", line 21, in to_dict
+    "due": self.due.isoformat() if self.due else None,
+           ^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'isoformat'. Did you mean: 'format'?

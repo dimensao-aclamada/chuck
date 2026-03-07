@@ -1,0 +1,34 @@
+[2026-03-05 11:32:49] model : claude-sonnet-4-6
+[2026-03-05 11:32:49] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_api_benchmark_logs/20260305_113249
+[2026-03-05 11:32:49] ===== PHASE 0: Skipped (--skip-detect) =====
+[2026-03-05 11:32:49] ===== PHASE 1: without Chuck =====
+[2026-03-05 11:32:49] >>> START task=01-task-manager chuck=no
+[2026-03-05 11:33:03]   VERIFY: FAIL (13s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_api_benchmark_logs/20260305_113249/01-task-manager_chuck_no_verify.txt
+[2026-03-05 11:33:03] <<< DONE task=01-task-manager chuck=no verify=0 cost=$0.0254
+[2026-03-05 11:33:03] >>> START task=02-expense-tracker chuck=no
+[2026-03-05 11:33:39]   VERIFY: FAIL (36s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_api_benchmark_logs/20260305_113249/02-expense-tracker_chuck_no_verify.txt
+[2026-03-05 11:33:39] <<< DONE task=02-expense-tracker chuck=no verify=0 cost=$0.0487
+[2026-03-05 11:33:39] >>> START task=03-contact-book chuck=no
+[2026-03-05 11:33:57]   VERIFY: PASS (17s) tokens=1265+1899 cost=$0.0323
+[2026-03-05 11:33:57] <<< DONE task=03-contact-book chuck=no verify=1 cost=$0.0323
+[2026-03-05 11:33:57] >>> START task=04-book-log chuck=no
+[2026-03-05 11:34:15]   VERIFY: FAIL (18s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_api_benchmark_logs/20260305_113249/04-book-log_chuck_no_verify.txt
+[2026-03-05 11:34:15] <<< DONE task=04-book-log chuck=no verify=0 cost=$0.0346
+[2026-03-05 11:34:15] ===== PHASE 2: with Chuck =====
+[2026-03-05 11:34:15] >>> START task=01-task-manager chuck=yes
+[2026-03-05 11:34:15]   Chuck context: 179 words (supporting files)
+[2026-03-05 11:34:32]   VERIFY: PASS (16s) tokens=1697+1733 cost=$0.0311
+[2026-03-05 11:34:32] <<< DONE task=01-task-manager chuck=yes verify=1 cost=$0.0311
+[2026-03-05 11:34:32] >>> START task=02-expense-tracker chuck=yes
+[2026-03-05 11:34:32]   Chuck context: 197 words (supporting files)
+[2026-03-05 11:34:55]   VERIFY: PASS (22s) tokens=2106+2473 cost=$0.0434
+[2026-03-05 11:34:55] <<< DONE task=02-expense-tracker chuck=yes verify=1 cost=$0.0434
+[2026-03-05 11:34:55] >>> START task=03-contact-book chuck=yes
+[2026-03-05 11:34:55]   Chuck context: 146 words (supporting files)
+[2026-03-05 11:35:14]   VERIFY: PASS (19s) tokens=1758+1977 cost=$0.0349
+[2026-03-05 11:35:14] <<< DONE task=03-contact-book chuck=yes verify=1 cost=$0.0349
+[2026-03-05 11:35:14] >>> START task=04-book-log chuck=yes
+[2026-03-05 11:35:14]   Chuck context: 225 words (supporting files)
+[2026-03-05 11:35:33]   VERIFY: PASS (18s) tokens=1998+2001 cost=$0.0360
+[2026-03-05 11:35:33] <<< DONE task=04-book-log chuck=yes verify=1 cost=$0.0360
+[2026-03-05 11:35:33] ===== Benchmark complete =====

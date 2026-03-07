@@ -1,0 +1,20 @@
+All four files are implemented. Here's a summary of what was done:
+
+**`storage.py`**
+- `save()`: serializes expenses to JSON via `to_dict()` and writes to disk
+- `load()`: returns `[]` if file missing, otherwise deserializes via `Expense.from_dict()`
+
+**`filters.py`**
+- `filter_by_category()`: list comprehension matching on `e.category`
+- `filter_by_date_range()`: inclusive `start <= e.date <= end` check
+- `sort_expenses()`: dispatch table mapping key names to lambda accessors, using `sorted()`
+
+**`reports.py`**
+- `total_by_category()`: accumulates dollar totals per category using `e.amount`
+- `grand_total()`: sums all `e.amount` values
+
+**`cli.py`**
+- Three subcommands via `argparse`: `add`, `list`, `summary`
+- `add`: converts dollars → cents, creates `Expense`, saves, prints confirmation
+- `list`: loads, applies optional category/date filters and sort, prints formatted list
+- `summary`: loads, applies optional date filter, prints category totals via `formatter.format_summary()`

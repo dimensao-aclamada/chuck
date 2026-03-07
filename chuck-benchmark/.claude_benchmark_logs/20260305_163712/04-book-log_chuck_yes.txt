@@ -1,0 +1,5 @@
+All three files are now implemented:
+
+- **`storage.py`**: `save()` serializes books to JSON; `load()` deserializes or returns `[]` if file missing.
+- **`filters.py`**: `filter_by_status()` exact match, `filter_by_author()` case-insensitive partial match, `sort_books()` with `None` ratings sorting last.
+- **`cli.py`**: Full argparse CLI with `add`, `list`, `start`, `finish`, `rate` subcommands — each delegates to `StorageBackend`, `filters`, and `formatter`.

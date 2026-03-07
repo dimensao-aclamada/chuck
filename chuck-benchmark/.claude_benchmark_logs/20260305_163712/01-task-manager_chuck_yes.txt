@@ -1,0 +1,7 @@
+All three files are already fully implemented — looks like they were completed before I started. Here's the current state:
+
+- **`storage.py`** — updated with `save()` and `load()` implementations
+- **`filters.py`** — already implemented (all three functions)
+- **`cli.py`** — already implemented (add, list, done subcommands)
+
+The success criteria commands should all work now. The only change I made was filling in `StorageBackend.save()` and `StorageBackend.load()` in `storage.py`.

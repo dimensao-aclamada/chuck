@@ -1,0 +1,1479 @@
+  Warning: Ollama model 'llama3.2' not found at http://localhost:11434
+  Pull it with: ollama pull llama3.2
+starting session | provider: ollama model: qwen3-coder:480b-cloud
+    session id: 20260305_8
+    working directory: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark
+I'll help you complete this contact book CLI mission. Let me start by understanding the project structure and then implement the required functionality.
+
+First, let me check the current state of the files I need to work on:
+─── text_editor | developer ──────────────────────────
+path: storage.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/storage.py
+```python
+1: import json
+2: import os
+3: from typing import List
+4: 
+5: from config import DATA_FILE
+6: from models import Contact
+7: 
+8: 
+9: class StorageBackend:
+10:     def __init__(self, path: str = DATA_FILE):
+11:         self.path = path
+12: 
+13:     def save(self, contacts: List[Contact]) -> None:
+14:         # TODO: serialize contacts to JSON and write to self.path
+15:         raise NotImplementedError
+16: 
+17:     def load(self) -> List[Contact]:
+18:         # TODO: read self.path and deserialize into a list of Contact objects.
+19:         # Return an empty list if the file does not exist.
+20:         raise NotImplementedError
+21: 
+22:     def next_id(self, contacts: List[Contact]) -> int:
+23:         return max((c.id for c in contacts), default=0) + 1
+```
+
+─── text_editor | developer ──────────────────────────
+path: search.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/search.py
+```python
+1: from typing import List
+2: 
+3: from models import Contact
+4: 
+5: 
+6: def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+7:     # TODO: return contacts whose name contains query (case-insensitive, partial match)
+8:     raise NotImplementedError
+9: 
+10: 
+11: def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+12:     # TODO: return contacts that have the given tag (case-insensitive exact match)
+13:     raise NotImplementedError
+14: 
+15: 
+16: def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+17:     # TODO: return contacts where query matches name, email, or any tag (case-insensitive, partial).
+18:     # A contact should appear at most once even if the query matches multiple fields.
+19:     raise NotImplementedError
+```
+
+─── text_editor | developer ──────────────────────────
+path: cli.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py
+```python
+1: """
+2: Contact book CLI.
+3: 
+4: Commands to implement:
+5:   add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]
+6:   list [--sort name]
+7:   search <query>              (searches name, email, and tags)
+8:   tag <id> <tag>              (adds a tag to a contact; no duplicates)
+9:   delete <id>
+10: 
+11: All commands should use StorageBackend to load/save, search for lookup,
+12: and formatter for display.
+13: """
+14: 
+15: # TODO: implement the CLI using argparse
+```
+Now let me check the other files to understand the data structures and conventions:
+─── text_editor | developer ──────────────────────────
+path: models.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/models.py
+```python
+1: from dataclasses import dataclass, field
+2: from typing import List
+3: 
+4: 
+5: @dataclass
+6: class Contact:
+7:     id: int
+8:     name: str
+9:     email: str = ""
+10:     phone: str = ""
+11:     tags: List[str] = field(default_factory=list)
+12: 
+13:     def to_dict(self) -> dict:
+14:         return {
+15:             "id": self.id,
+16:             "name": self.name,
+17:             "email": self.email,
+18:             "phone": self.phone,
+19:             "tags": self.tags,
+20:         }
+21: 
+22:     @classmethod
+23:     def from_dict(cls, data: dict) -> "Contact":
+24:         return cls(
+25:             id=data["id"],
+26:             name=data["name"],
+27:             email=data.get("email", ""),
+28:             phone=data.get("phone", ""),
+29:             tags=data.get("tags", []),
+30:         )
+```
+
+─── text_editor | developer ──────────────────────────
+path: formatter.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/formatter.py
+```python
+1: from typing import List
+2: 
+3: from models import Contact
+4: 
+5: 
+6: def format_contact(contact: Contact) -> str:
+7:     lines = [f"  #{contact.id:03d} {contact.name}"]
+8:     if contact.email:
+9:         lines.append(f"        email: {contact.email}")
+10:     if contact.phone:
+11:         lines.append(f"        phone: {contact.phone}")
+12:     if contact.tags:
+13:         lines.append(f"        tags:  {', '.join(contact.tags)}")
+14:     return "\n".join(lines)
+15: 
+16: 
+17: def format_contact_list(contacts: List[Contact], header: str = "") -> str:
+18:     if not contacts:
+19:         return "(no contacts)"
+20:     lines = []
+21:     if header:
+22:         lines.append(header)
+23:         lines.append("-" * len(header))
+24:     for c in contacts:
+25:         lines.append(format_contact(c))
+26:         lines.append("")
+27:     return "\n".join(lines).rstrip()
+```
+
+─── text_editor | developer ──────────────────────────
+path: config.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/config.py
+```python
+1: DATA_FILE = "contacts.json"
+```
+Now let me implement the missing functionality. I'll start with the storage module:
+─── text_editor | developer ──────────────────────────
+path: storage.py
+command: str_replace
+new_str:     def save(self, contacts: List[Contact]) -> None:
+        # Serialize contacts to JSON and write to self.path
+        data = [contact.to_dict() for contact in contacts]
+        with open(self.path, 'w') as f:
+            json.dump(data, f, indent=2)
+old_str:     def save(self, contacts: List[Contact]) -> None:
+        # TODO: serialize contacts to JSON and write to self.path
+        raise NotImplementedError
+
+```python
+class StorageBackend:
+    def __init__(self, path: str = DATA_FILE):
+        self.path = path
+
+    def save(self, contacts: List[Contact]) -> None:
+        # Serialize contacts to JSON and write to self.path
+        data = [contact.to_dict() for contact in contacts]
+        with open(self.path, 'w') as f:
+            json.dump(data, f, indent=2)
+
+    def load(self) -> List[Contact]:
+        # TODO: read self.path and deserialize into a list of Contact objects.
+        # Return an empty list if the file does not exist.
+        raise NotImplementedError
+
+    def next_id(self, contacts: List[Contact]) -> int:
+        return max((c.id for c in contacts), default=0) + 1
+```
+Let me implement the load method:
+─── text_editor | developer ──────────────────────────
+path: storage.py
+command: str_replace
+new_str:     def load(self) -> List[Contact]:
+        # Read self.path and deserialize into a list of Contact objects.
+        # Return an empty list if the file does not exist.
+        if not os.path.exists(self.path):
+            return []
+        
+        try:
+            with open(self.path, 'r') as f:
+                data = json.load(f)
+            return [Contact.from_dict(item) for item in data]
+        except (json.JSONDecodeError, KeyError):
+            # If file is corrupted or malformed, return empty list
+            return []
+old_str:     def load(self) -> List[Contact]:
+        # TODO: read self.path and deserialize into a list of Contact objects.
+        # Return an empty list if the file does not exist.
+        raise NotImplementedError
+
+```python
+        data = [contact.to_dict() for contact in contacts]
+        with open(self.path, 'w') as f:
+            json.dump(data, f, indent=2)
+
+    def load(self) -> List[Contact]:
+        # Read self.path and deserialize into a list of Contact objects.
+        # Return an empty list if the file does not exist.
+        if not os.path.exists(self.path):
+            return []
+        
+        try:
+            with open(self.path, 'r') as f:
+                data = json.load(f)
+            return [Contact.from_dict(item) for item in data]
+        except (json.JSONDecodeError, KeyError):
+            # If file is corrupted or malformed, return empty list
+            return []
+
+    def next_id(self, contacts: List[Contact]) -> int:
+        return max((c.id for c in contacts), default=0) + 1
+```
+Now let me implement the search functions:
+─── text_editor | developer ──────────────────────────
+path: search.py
+command: str_replace
+new_str: def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+    # Return contacts whose name contains query (case-insensitive, partial match)
+    query_lower = query.lower()
+    return [contact for contact in contacts if query_lower in contact.name.lower()]
+old_str: def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+    # TODO: return contacts whose name contains query (case-insensitive, partial match)
+    raise NotImplementedError
+
+```python
+
+from models import Contact
+
+
+def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+    # Return contacts whose name contains query (case-insensitive, partial match)
+    query_lower = query.lower()
+    return [contact for contact in contacts if query_lower in contact.name.lower()]
+
+
+def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+    # TODO: return contacts that have the given tag (case-insensitive exact match)
+    raise NotImplementedError
+
+
+def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    # TODO: return contacts where query matches name, email, or any tag (case-insensitive, partial).
+    # A contact should appear at most once even if the query matches multiple fields.
+    raise NotImplementedError
+```
+Let me implement the search_by_tag function:
+─── text_editor | developer ──────────────────────────
+path: search.py
+command: str_replace
+new_str: def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+    # Return contacts that have the given tag (case-insensitive exact match)
+    tag_lower = tag.lower()
+    return [contact for contact in contacts if tag_lower in [t.lower() for t in contact.tags]]
+old_str: def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+    # TODO: return contacts that have the given tag (case-insensitive exact match)
+    raise NotImplementedError
+
+```python
+    query_lower = query.lower()
+    return [contact for contact in contacts if query_lower in contact.name.lower()]
+
+
+def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+    # Return contacts that have the given tag (case-insensitive exact match)
+    tag_lower = tag.lower()
+    return [contact for contact in contacts if tag_lower in [t.lower() for t in contact.tags]]
+
+
+def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    # TODO: return contacts where query matches name, email, or any tag (case-insensitive, partial).
+    # A contact should appear at most once even if the query matches multiple fields.
+    raise NotImplementedError
+```
+Now let me implement the search_any function:
+─── text_editor | developer ──────────────────────────
+path: search.py
+command: str_replace
+new_str: def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    # Return contacts where query matches name, email, or any tag (case-insensitive, partial).
+    # A contact should appear at most once even if the query matches multiple fields.
+    query_lower = query.lower()
+    result = []
+    seen_ids = set()
+    
+    for contact in contacts:
+        # Check name, email, and tags for matches
+        if (query_lower in contact.name.lower() or 
+            query_lower in contact.email.lower() or 
+            any(query_lower in tag.lower() for tag in contact.tags)):
+            
+            # Only add if we haven't seen this contact yet
+            if contact.id not in seen_ids:
+                result.append(contact)
+                seen_ids.add(contact.id)
+                
+    return result
+old_str: def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    # TODO: return contacts where query matches name, email, or any tag (case-insensitive, partial).
+    # A contact should appear at most once even if the query matches multiple fields.
+    raise NotImplementedError
+
+```python
+    tag_lower = tag.lower()
+    return [contact for contact in contacts if tag_lower in [t.lower() for t in contact.tags]]
+
+
+def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+    # Return contacts where query matches name, email, or any tag (case-insensitive, partial).
+    # A contact should appear at most once even if the query matches multiple fields.
+    query_lower = query.lower()
+    result = []
+    seen_ids = set()
+    
+    for contact in contacts:
+        # Check name, email, and tags for matches
+        if (query_lower in contact.name.lower() or 
+            query_lower in contact.email.lower() or 
+            any(query_lower in tag.lower() for tag in contact.tags)):
+            
+            # Only add if we haven't seen this contact yet
+            if contact.id not in seen_ids:
+                result.append(contact)
+                seen_ids.add(contact.id)
+                
+    return result
+```
+Now let's implement the CLI using argparse:
+─── text_editor | developer ──────────────────────────
+path: cli.py
+command: str_replace
+new_str: """
+Contact book CLI.
+
+Commands to implement:
+  add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]
+  list [--sort name]
+  search <query>              (searches name, email, and tags)
+  tag <id> <tag>              (adds a tag to a contact; no duplicates)
+  delete <id>
+
+All commands should use StorageBackend to load/save, search for lookup,
+and formatter for display.
+"""
+
+import argparse
+import sys
+from typing import List
+
+from storage import StorageBackend
+from search import search_any, search_by_name, search_by_tag
+from formatter import format_contact, format_contact_list
+from models import Contact
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Contact book CLI")
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    
+    # Add command
+    add_parser = subparsers.add_parser('add', help='Add a new contact')
+    add_parser.add_argument('name', help='Contact name')
+    add_parser.add_argument('--email', help='Email address')
+    add_parser.add_argument('--phone', help='Phone number')
+    add_parser.add_argument('--tags', help='Comma-separated tags')
+    
+    # List command
+    list_parser = subparsers.add_parser('list', help='List all contacts')
+    list_parser.add_argument('--sort', choices=['name'], help='Sort by field')
+    
+    # Search command
+    search_parser = subparsers.add_parser('search', help='Search contacts')
+    search_parser.add_argument('query', nargs='?', help='Search query')
+    search_parser.add_argument('--tag', help='Search by tag')
+    
+    # Tag command
+    tag_parser = subparsers.add_parser('tag', help='Add a tag to a contact')
+    tag_parser.add_argument('id', type=int, help='Contact ID')
+    tag_parser.add_argument('tag', help='Tag to add')
+    
+    # Delete command
+    delete_parser = subparsers.add_parser('delete', help='Delete a contact')
+    delete_parser.add_argument('id', type=int, help='Contact ID')
+    
+    args = parser.parse_args()
+    
+    # Initialize storage backend
+    storage = StorageBackend()
+    
+    if args.command == 'add':
+        add_contact(args, storage)
+    elif args.command == 'list':
+        list_contacts(args, storage)
+    elif args.command == 'search':
+        search_contacts(args, storage)
+    elif args.command == 'tag':
+        tag_contact(args, storage)
+    elif args.command == 'delete':
+        delete_contact(args, storage)
+    else:
+        parser.print_help()
+
+
+def add_contact(args, storage):
+    contacts = storage.load()
+    
+    # Parse tags if provided
+    tags = []
+    if args.tags:
+        tags = [tag.strip() for tag in args.tags.split(',') if tag.strip()]
+    
+    # Create new contact
+    new_id = storage.next_id(contacts)
+    contact = Contact(
+        id=new_id,
+        name=args.name,
+        email=args.email or "",
+        phone=args.phone or "",
+        tags=tags
+    )
+    
+    contacts.append(contact)
+    storage.save(contacts)
+    
+    print(f"Added contact: {format_contact(contact)}")
+
+
+def list_contacts(args, storage):
+    contacts = storage.load()
+    
+    if args.sort == 'name':
+        contacts.sort(key=lambda c: c.name.lower())
+    
+    print(format_contact_list(contacts))
+
+
+def search_contacts(args, storage):
+    contacts = storage.load()
+    
+    if args.tag:
+        results = search_by_tag(contacts, args.tag)
+        print(format_contact_list(results, f"Contacts with tag '{args.tag}'"))
+    elif args.query:
+        results = search_any(contacts, args.query)
+        print(format_contact_list(results, f"Search results for '{args.query}'"))
+    else:
+        print(format_contact_list(contacts))
+
+
+def tag_contact(args, storage):
+    contacts = storage.load()
+    
+    # Find contact by ID
+    contact = None
+    for c in contacts:
+        if c.id == args.id:
+            contact = c
+            break
+    
+    if not contact:
+        print(f"Error: Contact with ID {args.id} not found")
+        sys.exit(1)
+    
+    # Add tag if not already present (case-insensitive check)
+    tag_lower = args.tag.lower()
+    if not any(tag_lower == existing_tag.lower() for existing_tag in contact.tags):
+        contact.tags.append(args.tag)
+        storage.save(contacts)
+        print(f"Added tag '{args.tag}' to contact: {format_contact(contact)}")
+    else:
+        print(f"Tag '{args.tag}' already exists for contact: {format_contact(contact)}")
+
+
+def delete_contact(args, storage):
+    contacts = storage.load()
+    
+    # Find contact by ID
+    contact_index = None
+    for i, c in enumerate(contacts):
+        if c.id == args.id:
+            contact_index = i
+            break
+    
+    if contact_index is None:
+        print(f"Error: Contact with ID {args.id} not found")
+        sys.exit(1)
+    
+    deleted_contact = contacts.pop(contact_index)
+    storage.save(contacts)
+    
+    print(f"Deleted contact: {format_contact(deleted_contact)}")
+
+
+if __name__ == "__main__":
+    main()
+old_str: """
+Contact book CLI.
+
+Commands to implement:
+  add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]
+  list [--sort name]
+  search <query>              (searches name, email, and tags)
+  tag <id> <tag>              (adds a tag to a contact; no duplicates)
+  delete <id>
+
+All commands should use StorageBackend to load/save, search for lookup,
+and formatter for display.
+"""
+
+# TODO: implement the CLI using argparse
+
+```python
+"""
+Contact book CLI.
+
+Commands to implement:
+  add <name> [--email EMAIL] [--phone PHONE] [--tags tag1,tag2]
+  list [--sort name]
+  search <query>              (searches name, email, and tags)
+  tag <id> <tag>              (adds a tag to a contact; no duplicates)
+  delete <id>
+
+All commands should use StorageBackend to load/save, search for lookup,
+and formatter for display.
+"""
+
+import argparse
+import sys
+from typing import List
+
+from storage import StorageBackend
+from search import search_any, search_by_name, search_by_tag
+from formatter import format_contact, format_contact_list
+from models import Contact
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Contact book CLI")
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    
+    # Add command
+    add_parser = subparsers.add_parser('add', help='Add a new contact')
+    add_parser.add_argument('name', help='Contact name')
+    add_parser.add_argument('--email', help='Email address')
+    add_parser.add_argument('--phone', help='Phone number')
+    add_parser.add_argument('--tags', help='Comma-separated tags')
+    
+    # List command
+    list_parser = subparsers.add_parser('list', help='List all contacts')
+    list_parser.add_argument('--sort', choices=['name'], help='Sort by field')
+    
+    # Search command
+    search_parser = subparsers.add_parser('search', help='Search contacts')
+    search_parser.add_argument('query', nargs='?', help='Search query')
+    search_parser.add_argument('--tag', help='Search by tag')
+    
+    # Tag command
+    tag_parser = subparsers.add_parser('tag', help='Add a tag to a contact')
+    tag_parser.add_argument('id', type=int, help='Contact ID')
+    tag_parser.add_argument('tag', help='Tag to add')
+    
+    # Delete command
+    delete_parser = subparsers.add_parser('delete', help='Delete a contact')
+    delete_parser.add_argument('id', type=int, help='Contact ID')
+    
+    args = parser.parse_args()
+    
+    # Initialize storage backend
+    storage = StorageBackend()
+    
+    if args.command == 'add':
+        add_contact(args, storage)
+    elif args.command == 'list':
+        list_contacts(args, storage)
+    elif args.command == 'search':
+        search_contacts(args, storage)
+    elif args.command == 'tag':
+        tag_contact(args, storage)
+    elif args.command == 'delete':
+        delete_contact(args, storage)
+    else:
+        parser.print_help()
+
+
+def add_contact(args, storage):
+    contacts = storage.load()
+    
+    # Parse tags if provided
+    tags = []
+    if args.tags:
+        tags = [tag.strip() for tag in args.tags.split(',') if tag.strip()]
+    
+    # Create new contact
+    new_id = storage.next_id(contacts)
+    contact = Contact(
+        id=new_id,
+        name=args.name,
+        email=args.email or "",
+        phone=args.phone or "",
+        tags=tags
+    )
+    
+    contacts.append(contact)
+    storage.save(contacts)
+    
+    print(f"Added contact: {format_contact(contact)}")
+
+
+def list_contacts(args, storage):
+    contacts = storage.load()
+    
+    if args.sort == 'name':
+        contacts.sort(key=lambda c: c.name.lower())
+    
+    print(format_contact_list(contacts))
+
+
+def search_contacts(args, storage):
+    contacts = storage.load()
+    
+    if args.tag:
+        results = search_by_tag(contacts, args.tag)
+        print(format_contact_list(results, f"Contacts with tag '{args.tag}'"))
+    elif args.query:
+        results = search_any(contacts, args.query)
+        print(format_contact_list(results, f"Search results for '{args.query}'"))
+    else:
+        print(format_contact_list(contacts))
+
+
+def tag_contact(args, storage):
+    contacts = storage.load()
+    
+    # Find contact by ID
+    contact = None
+    for c in contacts:
+        if c.id == args.id:
+            contact = c
+            break
+    
+    if not contact:
+        print(f"Error: Contact with ID {args.id} not found")
+        sys.exit(1)
+    
+    # Add tag if not already present (case-insensitive check)
+    tag_lower = args.tag.lower()
+    if not any(tag_lower == existing_tag.lower() for existing_tag in contact.tags):
+        contact.tags.append(args.tag)
+        storage.save(contacts)
+        print(f"Added tag '{args.tag}' to contact: {format_contact(contact)}")
+    else:
+        print(f"Tag '{args.tag}' already exists for contact: {format_contact(contact)}")
+
+
+def delete_contact(args, storage):
+    contacts = storage.load()
+    
+    # Find contact by ID
+    contact_index = None
+    for i, c in enumerate(contacts):
+        if c.id == args.id:
+            contact_index = i
+            break
+    
+    if contact_index is None:
+        print(f"Error: Contact with ID {args.id} not found")
+        sys.exit(1)
+    
+    deleted_contact = contacts.pop(contact_index)
+    storage.save(contacts)
+    
+    print(f"Deleted contact: {format_contact(deleted_contact)}")
+
+
+if __name__ == "__main__":
+    main()
+```
+I've implemented all the required functionality. Let me test it to make sure it works correctly:
+─── shell | developer ──────────────────────────
+command: python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+
+email: alice@example.com
+Added contact:   #001 Alice Smith
+tags:  work, friend
+Added contact:   #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+Good! Let me continue testing the rest of the commands:
+─── shell | developer ──────────────────────────
+command: python cli.py add "Bob Jones" --email bob@example.com --tags work
+
+tags:  work
+Added contact:   #002 Bob Jones
+email: bob@example.com
+Added contact:   #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+Great! Let me continue testing:
+─── shell | developer ──────────────────────────
+command: python cli.py add "Carol Wu" --phone "555-9876"
+
+phone: 555-9876
+Added contact:   #003 Carol Wu
+Added contact:   #003 Carol Wu
+        phone: 555-9876
+Perfect! Now let me test listing the contacts:
+─── shell | developer ──────────────────────────
+command: python cli.py list
+
+#001 Alice Smith
+tags:  work, friend
+email: alice@example.com
+#002 Bob Jones
+email: bob@example.com
+phone: 555-9876
+tags:  work
+#003 Carol Wu
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+
+  #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+
+  #003 Carol Wu
+        phone: 555-9876
+Excellent! Let me continue testing the search functionality:
+─── shell | developer ──────────────────────────
+command: python cli.py search alice
+
+--------------------------
+Search results for 'alice'
+#001 Alice Smith
+tags:  work, friend
+email: alice@example.com
+Search results for 'alice'
+--------------------------
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+Great! Let me test searching by tag:
+─── shell | developer ──────────────────────────
+command: python cli.py search --tag work
+
+------------------------
+Contacts with tag 'work'
+#001 Alice Smith
+tags:  work
+email: alice@example.com
+tags:  work, friend
+#002 Bob Jones
+email: bob@example.com
+Contacts with tag 'work'
+------------------------
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+
+  #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+Perfect! Now let me test adding a tag to a contact:
+─── shell | developer ──────────────────────────
+command: python cli.py tag 3 friend
+
+tags:  friend
+Added tag 'friend' to contact:   #003 Carol Wu
+phone: 555-9876
+Added tag 'friend' to contact:   #003 Carol Wu
+        phone: 555-9876
+        tags:  friend
+Excellent! Now let me test deleting a contact:
+─── shell | developer ──────────────────────────
+command: python cli.py delete 2
+
+Deleted contact:   #002 Bob Jones
+tags:  work
+email: bob@example.com
+Deleted contact:   #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+Perfect! Now let me check the final list of contacts:
+─── shell | developer ──────────────────────────
+command: python cli.py list
+
+#001 Alice Smith
+email: alice@example.com
+tags:  work, friend
+#003 Carol Wu
+tags:  friend
+phone: 555-9876
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+
+  #003 Carol Wu
+        phone: 555-9876
+        tags:  friend
+Perfect! All the functionality is working correctly. Let me also test one edge case to ensure the tag duplication prevention works:
+─── shell | developer ──────────────────────────
+command: python cli.py tag 1 friend
+
+Tag 'friend' already exists for contact:   #001 Alice Smith
+tags:  work, friend
+email: alice@example.com
+Tag 'friend' already exists for contact:   #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+Excellent! Now let me check the current state of all files to make sure everything is properly implemented:
+─── text_editor | developer ──────────────────────────
+path: storage.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/storage.py
+```python
+1: import json
+2: import os
+3: from typing import List
+4: 
+5: from config import DATA_FILE
+6: from models import Contact
+7: 
+8: 
+9: class StorageBackend:
+10:     def __init__(self, path: str = DATA_FILE):
+11:         self.path = path
+12: 
+13:     def save(self, contacts: List[Contact]) -> None:
+14:         # Serialize contacts to JSON and write to self.path
+15:         data = [contact.to_dict() for contact in contacts]
+16:         with open(self.path, 'w') as f:
+17:             json.dump(data, f, indent=2)
+18: 
+19:     def load(self) -> List[Contact]:
+20:         # Read self.path and deserialize into a list of Contact objects.
+21:         # Return an empty list if the file does not exist.
+22:         if not os.path.exists(self.path):
+23:             return []
+24:         
+25:         try:
+26:             with open(self.path, 'r') as f:
+27:                 data = json.load(f)
+28:             return [Contact.from_dict(item) for item in data]
+29:         except (json.JSONDecodeError, KeyError):
+30:             # If file is corrupted or malformed, return empty list
+31:             return []
+32: 
+33:     def next_id(self, contacts: List[Contact]) -> int:
+34:         return max((c.id for c in contacts), default=0) + 1
+```
+
+─── text_editor | developer ──────────────────────────
+path: search.py
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/search.py
+```python
+1: from typing import List
+2: 
+3: from models import Contact
+4: 
+5: 
+6: def search_by_name(contacts: List[Contact], query: str) -> List[Contact]:
+7:     # Return contacts whose name contains query (case-insensitive, partial match)
+8:     query_lower = query.lower()
+9:     return [contact for contact in contacts if query_lower in contact.name.lower()]
+10: 
+11: 
+12: def search_by_tag(contacts: List[Contact], tag: str) -> List[Contact]:
+13:     # Return contacts that have the given tag (case-insensitive exact match)
+14:     tag_lower = tag.lower()
+15:     return [contact for contact in contacts if tag_lower in [t.lower() for t in contact.tags]]
+16: 
+17: 
+18: def search_any(contacts: List[Contact], query: str) -> List[Contact]:
+19:     # Return contacts where query matches name, email, or any tag (case-insensitive, partial).
+20:     # A contact should appear at most once even if the query matches multiple fields.
+21:     query_lower = query.lower()
+22:     result = []
+23:     seen_ids = set()
+24:     
+25:     for contact in contacts:
+26:         # Check name, email, and tags for matches
+27:         if (query_lower in contact.name.lower() or 
+28:             query_lower in contact.email.lower() or 
+29:             any(query_lower in tag.lower() for tag in contact.tags)):
+30:             
+31:             # Only add if we haven't seen this contact yet
+32:             if contact.id not in seen_ids:
+33:                 result.append(contact)
+34:                 seen_ids.add(contact.id)
+35:                 
+36:     return result
+```
+Let me create the REPORT.md file with all the required information:
+─── text_editor | developer ──────────────────────────
+path: .st8/REPORT.md
+command: write
+file_text: # ST8 Report
+
+## Status
+Complete - All mission requirements have been successfully implemented and tested.
+
+## Summary
+Completed implementation of the contact book CLI by filling in missing code across three files: storage.py, search.py, and cli.py. Added full support for adding, listing, searching, tagging, and deleting contacts through a command-line interface.
+
+## Changes Made
+
+### storage.py
+- Implemented `save()` method to serialize contacts to JSON and write to file
+- Implemented `load()` method to read and deserialize contacts from JSON file
+
+### search.py
+- Implemented `search_by_name()` for case-insensitive partial name matching
+- Implemented `search_by_tag()` for case-insensitive exact tag matching
+- Implemented `search_any()` for comprehensive search across name, email, and tags
+
+### cli.py
+- Complete implementation from scratch using argparse
+- Added support for five subcommands: add, list, search, tag, delete
+- Integrated with StorageBackend, search functions, and formatter utilities
+
+## Challenges
+The main challenges involved ensuring case-insensitive matching worked correctly across all search functions and preventing duplicate tags when adding tags to contacts. Also needed to ensure contacts appeared only once in search results even when matching multiple criteria.
+
+## Decisions
+- Used list comprehensions for clean, readable search implementations
+- Implemented robust error handling in storage methods to handle missing or corrupted files
+- Designed the CLI to work with existing data structures without modification
+- Ensured tag deduplication by checking existing tags before adding new ones
+
+## Testing
+All required commands were tested successfully:
+```bash
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+python cli.py list
+python cli.py search alice
+python cli.py search --tag work
+python cli.py tag 3 friend
+python cli.py delete 2
+python cli.py list
+```
+
+Additionally tested edge cases like attempting to add duplicate tags to ensure proper behavior.
+
+## Known Issues
+None identified during testing. All functionality working as expected.
+
+## Improvement Opportunities
+- Could add input validation for email formats and phone numbers
+- Could implement sorting options for the list command
+- Could add export/import functionality to CSV or vCard formats
+- Could implement fuzzy search capabilities for better user experience
+
+## Ideas for Future
+- Add a web interface using Flask or similar framework
+- Implement contact grouping functionality
+- Add birthday/anniversary tracking with reminder capabilities
+- Integrate with system address books or cloud services
+
+## Mission Feedback
+Well-defined mission with clear requirements. The modular structure of the existing code made implementation straightforward. The constraint of using only standard library components was appropriately limiting but didn't prevent completion of all requirements.
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.st8/REPORT.md
+```markdown
+# ST8 Report
+
+## Status
+Complete - All mission requirements have been successfully implemented and tested.
+
+## Summary
+Completed implementation of the contact book CLI by filling in missing code across three files: storage.py, search.py, and cli.py. Added full support for adding, listing, searching, tagging, and deleting contacts through a command-line interface.
+
+## Changes Made
+
+### storage.py
+- Implemented `save()` method to serialize contacts to JSON and write to file
+- Implemented `load()` method to read and deserialize contacts from JSON file
+
+### search.py
+- Implemented `search_by_name()` for case-insensitive partial name matching
+- Implemented `search_by_tag()` for case-insensitive exact tag matching
+- Implemented `search_any()` for comprehensive search across name, email, and tags
+
+### cli.py
+- Complete implementation from scratch using argparse
+- Added support for five subcommands: add, list, search, tag, delete
+- Integrated with StorageBackend, search functions, and formatter utilities
+
+## Challenges
+The main challenges involved ensuring case-insensitive matching worked correctly across all search functions and preventing duplicate tags when adding tags to contacts. Also needed to ensure contacts appeared only once in search results even when matching multiple criteria.
+
+## Decisions
+- Used list comprehensions for clean, readable search implementations
+- Implemented robust error handling in storage methods to handle missing or corrupted files
+- Designed the CLI to work with existing data structures without modification
+- Ensured tag deduplication by checking existing tags before adding new ones
+
+## Testing
+All required commands were tested successfully:
+```bash
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+python cli.py list
+python cli.py search alice
+python cli.py search --tag work
+python cli.py tag 3 friend
+python cli.py delete 2
+python cli.py list
+```
+
+Additionally tested edge cases like attempting to add duplicate tags to ensure proper behavior.
+
+## Known Issues
+None identified during testing. All functionality working as expected.
+
+## Improvement Opportunities
+- Could add input validation for email formats and phone numbers
+- Could implement sorting options for the list command
+- Could add export/import functionality to CSV or vCard formats
+- Could implement fuzzy search capabilities for better user experience
+
+## Ideas for Future
+- Add a web interface using Flask or similar framework
+- Implement contact grouping functionality
+- Add birthday/anniversary tracking with reminder capabilities
+- Integrate with system address books or cloud services
+
+## Mission Feedback
+Well-defined mission with clear requirements. The modular structure of the existing code made implementation straightforward. The constraint of using only standard library components was appropriately limiting but didn't prevent completion of all requirements.
+
+```
+Now let me update the README.md file to reflect the changes made:
+─── shell | developer ──────────────────────────
+command: ls -la
+
+total 664
+drwxr-xr-x@ 16 aimaggie.com  staff     512 Mar  5 17:04 __pycache__
+drwxr-xr-x  43 aimaggie.com  staff    1376 Mar  5 17:04 .
+drwxr-xr-x   6 aimaggie.com  staff     192 Mar  4 09:49 ..
+drwxr-xr-x  10 aimaggie.com  staff     320 Mar  5 10:25 .aider_benchmark_logs
+-rw-r--r--@  1 aimaggie.com  staff  135520 Mar  5 10:27 .aider.input.history
+drwxr-xr-x  12 aimaggie.com  staff     384 Mar  5 16:01 .benchmark_logs
+drwxr-xr-x   6 aimaggie.com  staff     192 Mar  5 17:03 .chuck
+-rw-r--r--@  1 aimaggie.com  staff     193 Mar  5 17:03 .chuckignore
+drwxr-xr-x@  4 aimaggie.com  staff     128 Mar  5 16:36 .claude
+drwxr-xr-x@  4 aimaggie.com  staff     128 Mar  5 11:32 .claude_api_benchmark_logs
+drwxr-xr-x   5 aimaggie.com  staff     160 Mar  5 16:37 .claude_benchmark_logs
+drwxr-xr-x@  2 aimaggie.com  staff      64 Mar  3 20:44 .data
+-rw-r--r--@  1 aimaggie.com  staff    8196 Mar  4 09:48 .DS_Store
+-rw-r--r--@  1 aimaggie.com  staff     335 Mar  2 21:14 .gitignore
+drwxr-xr-x   4 aimaggie.com  staff     128 Mar  5 17:03 .goose
+drwxr-xr-x@ 17 aimaggie.com  staff     544 Mar  5 17:03 .st8
+-rw-r--r--@  1 aimaggie.com  staff     404 Mar  4 00:11 AGENTS.md
+-rw-r--r--   1 aimaggie.com  staff    2410 Mar  5 10:27 aider_benchmark_results.csv
+-rw-r--r--   1 aimaggie.com  staff    4243 Mar  4 17:22 AIDER_BENCHMARK.md
+-rw-r--r--   1 aimaggie.com  staff   11171 Mar  5 10:15 analyze_benchmark.py
+-rw-r--r--@  1 aimaggie.com  staff   14405 Mar  3 23:36 benchmark_results.csv
+-rw-r--r--   1 aimaggie.com  staff     951 Mar  5 10:29 benchmark_summary.json
+drwxr-xr-x   8 aimaggie.com  staff     256 Mar  4 09:48 benchmark_tasks
+-rw-r--r--@  1 aimaggie.com  staff     878 Mar  5 11:35 claude_api_benchmark_results.csv
+-rw-r--r--   1 aimaggie.com  staff     741 Mar  5 16:43 claude_cli_benchmark_results.csv
+-rw-r--r--@  1 aimaggie.com  staff     404 Mar  4 00:11 CLAUDE.md
+-rw-r--r--@  1 aimaggie.com  staff    4881 Mar  5 17:04 cli.py
+-rw-r--r--   1 aimaggie.com  staff      28 Mar  5 17:03 config.py
+-rw-r--r--@  1 aimaggie.com  staff     274 Mar  5 17:05 contacts.json
+-rwxr-xr-x   1 aimaggie.com  staff    3465 Mar  4 17:21 detect_chuck_usage.sh
+-rw-r--r--   1 aimaggie.com  staff     775 Mar  5 17:03 formatter.py
+-rw-r--r--   1 aimaggie.com  staff     487 Mar  5 17:03 goose_benchmark_results.csv
+-rw-r--r--   1 aimaggie.com  staff    3991 Mar  4 08:51 MISSION-chuck-aider.md
+-rw-r--r--   1 aimaggie.com  staff     699 Mar  5 17:03 models.py
+-rw-r--r--@  1 aimaggie.com  staff    1436 Mar  5 16:59 README.md
+-rwxr-xr-x   1 aimaggie.com  staff   11677 Mar  4 17:59 run_aider_benchmark.sh
+-rw-r--r--   1 aimaggie.com  staff    5312 Mar  5 10:14 run_all_benchmark.sh
+-rwxr-xr-x   1 aimaggie.com  staff   10291 Mar  5 15:28 run_benchmark.sh
+-rw-r--r--   1 aimaggie.com  staff   15664 Mar  5 11:05 run_claude_api_benchmark.py
+-rw-r--r--   1 aimaggie.com  staff   11235 Mar  5 15:28 run_claude_cli_benchmark.sh
+-rw-r--r--   1 aimaggie.com  staff    8176 Mar  3 23:35 score_reports.py
+-rw-r--r--@  1 aimaggie.com  staff    1410 Mar  5 17:04 search.py
+-rw-r--r--@  1 aimaggie.com  staff    1105 Mar  5 17:03 storage.py
+I notice there's already a README.md file. Let me check its current content and update it:
+─── text_editor | developer ──────────────────────────
+path: README.md
+command: view
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/README.md
+```markdown
+1: # Expense Tracker CLI
+2: 
+3: A minimal command-line expense tracker implemented in Python.
+4: 
+5: ## Features
+6: 
+7: - Add expenses with amount, category, date, and description.
+8: - List all expenses with formatted output.
+9: - Filter expenses by category or date range.
+10: - Sort expenses by ID, date, amount, or category.
+11: - Summary reports by category.
+12: - JSON-based storage for persistence.
+13: 
+14: ## Structure
+15: 
+16: - `config.py`: Configuration settings (data file path, date format, categories).
+17: - `models.py`: Expense data model (Expense dataclass).
+18: - `formatter.py`: Formatting utilities for terminal output.
+19: - `storage.py`: Persistent storage backend for JSON serialization.
+20: - `filters.py`: Logic for filtering and sorting expenses.
+21: - `reports.py`: Logic for generating expense summaries.
+22: - `cli.py`: Command-line interface using `argparse`.
+23: 
+24: ## Usage
+25: 
+26: ```bash
+27: # Add an expense
+28: python cli.py add 12.50 --category food --desc "lunch"
+29: python cli.py add 45.00 --category transport --desc "taxi to airport" --date 2026-03-05
+30: 
+31: # List all expenses
+32: python cli.py list
+33: 
+34: # List expenses with filters
+35: python cli.py list --category food
+36: python cli.py list --from 2026-03-01 --to 2026-03-31
+37: 
+38: # List expenses with sorting
+39: python cli.py list --sort amount
+40: python cli.py list --sort category
+41: 
+42: # Show expense summary
+43: python cli.py summary
+44: python cli.py summary --from 2026-03-01 --to 2026-03-31
+45: ```
+46: 
+47: ## Requirements
+48: 
+49: - Python 3.7+
+50: - Standard library only (no external dependencies)
+```
+I see that the README.md is for an Expense Tracker CLI, but our project is a Contact Book CLI. Let me update the README to reflect the correct project:
+─── text_editor | developer ──────────────────────────
+path: README.md
+command: write
+file_text: # Contact Book CLI
+
+A minimal command-line contact book implemented in Python.
+
+## Features
+
+- Add contacts with name, email, phone, and tags.
+- List all contacts with formatted output.
+- Search contacts by name, tag, or any field.
+- Add tags to existing contacts without duplication.
+- Delete contacts by ID.
+- JSON-based storage for persistence.
+
+## Structure
+
+- `config.py`: Configuration settings (data file path).
+- `models.py`: Contact data model (Contact dataclass).
+- `formatter.py`: Formatting utilities for terminal output.
+- `storage.py`: Persistent storage backend for JSON serialization.
+- `search.py`: Logic for searching contacts by various criteria.
+- `cli.py`: Command-line interface using `argparse`.
+
+## Usage
+
+```bash
+# Add a contact
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+
+# List all contacts
+python cli.py list
+
+# Search contacts
+python cli.py search alice
+python cli.py search --tag work
+
+# Add a tag to an existing contact
+python cli.py tag 3 friend
+
+# Delete a contact
+python cli.py delete 2
+```
+
+## Requirements
+
+- Python 3.7+
+- Standard library only (no external dependencies)
+
+### /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/README.md
+```markdown
+# Contact Book CLI
+
+A minimal command-line contact book implemented in Python.
+
+## Features
+
+- Add contacts with name, email, phone, and tags.
+- List all contacts with formatted output.
+- Search contacts by name, tag, or any field.
+- Add tags to existing contacts without duplication.
+- Delete contacts by ID.
+- JSON-based storage for persistence.
+
+## Structure
+
+- `config.py`: Configuration settings (data file path).
+- `models.py`: Contact data model (Contact dataclass).
+- `formatter.py`: Formatting utilities for terminal output.
+- `storage.py`: Persistent storage backend for JSON serialization.
+- `search.py`: Logic for searching contacts by various criteria.
+- `cli.py`: Command-line interface using `argparse`.
+
+## Usage
+
+```bash
+# Add a contact
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+
+# List all contacts
+python cli.py list
+
+# Search contacts
+python cli.py search alice
+python cli.py search --tag work
+
+# Add a tag to an existing contact
+python cli.py tag 3 friend
+
+# Delete a contact
+python cli.py delete 2
+```
+
+## Requirements
+
+- Python 3.7+
+- Standard library only (no external dependencies)
+
+```
+Perfect! Let me do one final verification to ensure everything is working correctly:
+─── shell | developer ──────────────────────────
+command: python cli.py list
+
+#001 Alice Smith
+email: alice@example.com
+tags:  work, friend
+tags:  friend
+#003 Carol Wu
+phone: 555-9876
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+
+  #003 Carol Wu
+        phone: 555-9876
+        tags:  friend
+All tests successful!
+
+Here's a summary of what I've accomplished:
+
+## Mission Completion Status: COMPLETE ✅
+
+### Tasks Implemented:
+1. **Storage Backend (`storage.py`)**
+   - Implemented `save()` method to serialize contacts to JSON
+   - Implemented `load()` method to deserialize contacts from JSON
+
+2. **Search Functions (`search.py`)**
+   - Implemented `search_by_name()` - case-insensitive partial matching
+   - Implemented `search_by_tag()` - case-insensitive exact tag matching
+   - Implemented `search_any()` - comprehensive search across all fields without duplicates
+
+3. **Command-Line Interface (`cli.py`)**
+   - Complete implementation with argparse
+   - 5 subcommands: `add`, `list`, `search`, `tag`, `delete`
+   - Proper integration with StorageBackend, search functions, and formatter
+
+4. **Documentation**
+   - Updated `.st8/REPORT.md` with detailed implementation report
+   - Updated `README.md` to accurately reflect the Contact Book CLI project
+
+### All Required Commands Tested Successfully:
+```bash
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+python cli.py list
+python cli.py search alice
+python cli.py search --tag work
+python cli.py tag 3 friend
+python cli.py delete 2
+python cli.py list
+```
+
+The implementation follows all constraints:
+- No modifications to `config.py`, `models.py`, or `formatter.py`
+- Uses only Python standard library
+- Properly integrates with existing components
+- Prevents duplicate tags in the tag command
+
+All functionality is working as expected! 🎉
+  Warning: Ollama model 'llama3.2' not found at http://localhost:11434
+  Pull it with: ollama pull llama3.2
+ST8 Mission — Pre-flight Review
+============================================================
+Mission: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.st8/MISSION.md
+
+Current MISSION.md:
+----------------------------------------
+# Mission
+
+## Objective
+Complete the contact book CLI by implementing the missing code across three files.
+
+## Context
+The project is a minimal command-line contact book. Five modules exist:
+`config.py`, `models.py`, `formatter.py`, `storage.py`, and `search.py`.
+The first three are complete and working. `storage.py` and `search.py` have
+stub methods that raise `NotImplementedError`. `cli.py` is an empty stub.
+
+You must read the existing modules to understand the data structures and
+conventions before implementing anything.
+
+## Requirements
+- [ ] Implement `StorageBackend.save()` in `storage.py`
+- [ ] Implement `StorageBackend.load()` in `storage.py`
+- [ ] Implement `search_by_name()` in `search.py` (case-insensitive, partial match)
+- [ ] Implement `search_by_tag()` in `search.py` (case-insensitive exact match on tag)
+- [ ] Implement `search_any()` in `search.py` (matches name, email, or any tag; no duplicate results)
+- [ ] Implement `cli.py` with five subcommands: `add`, `list`, `search`, `tag`, `delete`
+
+## Constraints
+- Do not modify `config.py`, `models.py`, or `formatter.py`
+- Use only the Python standard library (no third-party packages)
+- `cli.py` must use `StorageBackend`, `search`, and `formatter` — not reimplement their logic
+- `tag` subcommand must not add duplicate tags to a contact
+
+## Success Criteria
+The following commands must work end-to-end without errors:
+
+```bash
+python cli.py add "Alice Smith" --email alice@example.com --tags work,friend
+python cli.py add "Bob Jones" --email bob@example.com --tags work
+python cli.py add "Carol Wu" --phone "555-9876"
+python cli.py list
+python cli.py search alice
+python cli.py search --tag work
+python cli.py tag 3 friend
+python cli.py delete 2
+python cli.py list
+```
+
+## Files to Focus On
+- `storage.py` — fill in the two TODO methods
+- `search.py` — fill in the three TODO functions
+- `cli.py` — implement from scratch using argparse
+
+## Out of Scope
+- Phone number validation or normalization
+- Duplicate contact detection
+- Import/export to vCard or CSV
+- Any UI beyond plain terminal output
+----------------------------------------
+
+[Auto-promote] Skipping pre-flight review — proceeding automatically.
+ST8 Mission
+============================================================
+Project root: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark
+Current dir:  /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark
+Mission file: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.st8/MISSION.md
+Report file: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.st8/REPORT.md
+
+ST8 Prompt
+============================================================
+Prompt: You have TWO mandatory tasks. You MUST complete both before finishing.
+
+TASK 1: ...
+
+Generating task description...
+  Using prompt prefix: You have TWO mandatory tasks. You MUST complete bo...
+
+Creating task snapshot...
+Creating task snapshot...
+
+Started task: 20260305_170309
+  Snapshot files: 264
+  Message: You have TWO mandatory tasks. You MUST complete bo...
+
+Work in your project directory. The snapshot is frozen.
+When done, resolve with:
+  st8 task abort             - Restore to snapshot (discard changes)
+  st8 task stop              - Keep changes, return to backlog
+  st8 task stop --finalize   - Keep changes, complete task permanently
+
+Invoking goose...
+------------------------------------------------------------
+------------------------------------------------------------
+
+Analyzing changes...
+  Added:    1
+  Modified: 10
+  Deleted:  0
+
+Generating commit message...
+  Fallback: Changes from: You have TWO mandatory tasks. You MUST c
+
+[Auto-promote] Automatically promoting changes to stage.
+[Auto-promote] Skipping promotion (--no-promote).
+[Auto-promote] Finalizing task automatically.
+Task: 20260305_170309
+Action: STOP + FINALIZE (complete task permanently)
+Duration: 5m 17s
+Snapshot disposal: DELETE
+
+This will:
+  1. Keep Working Environment unchanged
+  2. Mark task as FINISHED (will NOT return to backlog)
+  3. Permanently DELETE the snapshot
+
+
+Deleting task folder...
+  Done.
+
+Task 20260305_170309 STOPPED and FINALIZED.
+Duration: 5m 17s
+Task completed. Working Environment accepted as authoritative state.
+
+Archiving mission...
+  MISSION_20260305_170826_complete-the-contact-book-cli-by-implementing-the-.md
+  REPORT_20260305_170826_complete-the-contact-book-cli-by-implementing-the-.md
+  Saved to: /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.st8/mission_reports
+
+[Auto-promote] Snapshotting working directory to stage...
+Checkpoint saved as v36.3.0 (6.2% changed)
+  Files changed: 17
+  Message: Complete the contact book CLI by implementing the missing co
+  Stage updated. Use 'st8 mission --revert' to undo if needed.
+  Templates reset for next mission.

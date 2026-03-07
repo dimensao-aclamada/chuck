@@ -1,0 +1,9 @@
+All four files are implemented. Here's a summary of what was done:
+
+**`storage.py`** — `save()` serializes to JSON via `to_dict()`, `load()` returns an empty list if the file is missing, otherwise deserializes via `Expense.from_dict()`.
+
+**`filters.py`** — `filter_by_category()` does a simple equality check; `filter_by_date_range()` uses inclusive comparison; `sort_expenses()` dispatches on the key string using a dict of lambdas (using `amount_cents` for consistent integer sorting).
+
+**`reports.py`** — `total_by_category()` accumulates `e.amount` (float dollars) per category; `grand_total()` sums all amounts.
+
+**`cli.py`** — `argparse` with three subcommands (`add`, `list`, `summary`). All filtering, sorting, aggregation, and formatting is delegated to the existing modules. Dollar→cents conversion happens only on `add` input.

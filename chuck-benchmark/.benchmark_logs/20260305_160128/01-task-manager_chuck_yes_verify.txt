@@ -1,0 +1,7 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added task:   [ ] #001 Buy milk  [home]
+Added task:   [ ] #002 Write report (due 2026-03-10)  [work]
+Task #1 marked as done
+
+=== All commands passed ===

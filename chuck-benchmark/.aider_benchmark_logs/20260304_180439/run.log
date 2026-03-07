@@ -1,0 +1,45 @@
+[2026-03-04 18:04:40] aider : aider 0.86.2
+[2026-03-04 18:04:40] chuck : chuck 1.0.0
+[2026-03-04 18:04:40] model : claude-sonnet-4-6
+[2026-03-04 18:04:40] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439
+[2026-03-04 18:04:40] ===== PHASE 0: Chuck usage detection =====
+[2026-03-04 18:04:46]   DETECTION: PASS — Aider read and used the Chuck context (canary found)
+[2026-03-04 18:04:46] ===== PHASE 1: without Chuck =====
+[2026-03-04 18:04:46] >>> START task=01-task-manager chuck=no
+[2026-03-04 18:04:46]   Running aider on: storage.py filters.py cli.py
+[2026-03-04 18:05:06]   VERIFY: FAIL (20s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/01-task-manager_chuck_no_verify.txt
+[2026-03-04 18:05:06] <<< DONE task=01-task-manager chuck=no verify=0 cost=$0.03
+[2026-03-04 18:05:06] >>> START task=02-expense-tracker chuck=no
+[2026-03-04 18:05:06]   Running aider on: storage.py filters.py reports.py cli.py
+[2026-03-04 18:05:31]   VERIFY: FAIL (25s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/02-expense-tracker_chuck_no_verify.txt
+[2026-03-04 18:05:31] <<< DONE task=02-expense-tracker chuck=no verify=0 cost=$0.04
+[2026-03-04 18:05:31] >>> START task=03-contact-book chuck=no
+[2026-03-04 18:05:31]   Running aider on: storage.py search.py cli.py
+[2026-03-04 18:06:05]   VERIFY: FAIL (34s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/03-contact-book_chuck_no_verify.txt
+[2026-03-04 18:06:05] <<< DONE task=03-contact-book chuck=no verify=0 cost=$0.04
+[2026-03-04 18:06:05] >>> START task=04-book-log chuck=no
+[2026-03-04 18:06:05]   Running aider on: storage.py filters.py cli.py
+[2026-03-04 18:06:27]   VERIFY: FAIL (22s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/04-book-log_chuck_no_verify.txt
+[2026-03-04 18:06:27] <<< DONE task=04-book-log chuck=no verify=0 cost=$0.03
+[2026-03-04 18:06:27] ===== PHASE 2: with Chuck =====
+[2026-03-04 18:06:27] >>> START task=01-task-manager chuck=yes
+[2026-03-04 18:06:27]   Chuck context:    88325 words (task stubs only)
+[2026-03-04 18:06:27]   Running aider on: storage.py filters.py cli.py
+[2026-03-04 18:06:34]   VERIFY: FAIL (7s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/01-task-manager_chuck_yes_verify.txt
+[2026-03-04 18:06:35] <<< DONE task=01-task-manager chuck=yes verify=0 cost=$0.61
+[2026-03-04 18:06:35] >>> START task=02-expense-tracker chuck=yes
+[2026-03-04 18:06:35]   Chuck context:    88998 words (task stubs only)
+[2026-03-04 18:06:35]   Running aider on: storage.py filters.py reports.py cli.py
+[2026-03-04 18:06:41]   VERIFY: FAIL (6s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/02-expense-tracker_chuck_yes_verify.txt
+[2026-03-04 18:06:41] <<< DONE task=02-expense-tracker chuck=yes verify=0 cost=$0.61
+[2026-03-04 18:06:41] >>> START task=03-contact-book chuck=yes
+[2026-03-04 18:06:41]   Chuck context:    89493 words (task stubs only)
+[2026-03-04 18:06:41]   Running aider on: storage.py search.py cli.py
+[2026-03-04 18:06:46]   VERIFY: FAIL (5s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/03-contact-book_chuck_yes_verify.txt
+[2026-03-04 18:06:46] <<< DONE task=03-contact-book chuck=yes verify=0 cost=$0.62
+[2026-03-04 18:06:46] >>> START task=04-book-log chuck=yes
+[2026-03-04 18:06:47]   Chuck context:    90210 words (task stubs only)
+[2026-03-04 18:06:47]   Running aider on: storage.py filters.py cli.py
+[2026-03-04 18:06:54]   VERIFY: FAIL (7s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260304_180439/04-book-log_chuck_yes_verify.txt
+[2026-03-04 18:06:54] <<< DONE task=04-book-log chuck=yes verify=0 cost=$0.62
+[2026-03-04 18:06:54] ===== Benchmark complete =====

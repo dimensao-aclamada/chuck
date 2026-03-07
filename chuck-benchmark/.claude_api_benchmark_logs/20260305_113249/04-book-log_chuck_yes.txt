@@ -1,0 +1,225 @@
+### storage.py
+```python
+import json
+import os
+from typing import List
+
+from config import DATA_FILE
+from models import Book
+
+
+class StorageBackend:
+    def __init__(self, path: str = DATA_FILE):
+        self.path = path
+
+    def save(self, books: List[Book]) -> None:
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump([book.to_dict() for book in books], f, indent=2)
+
+    def load(self) -> List[Book]:
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return [Book.from_dict(item) for item in data]
+
+    def next_id(self, books: List[Book]) -> int:
+        return max((b.id for b in books), default=0) + 1
+```
+
+### filters.py
+```python
+from typing import List
+
+from models import Book
+
+
+def filter_by_status(books: List[Book], status: str) -> List[Book]:
+    return [book for book in books if book.status == status]
+
+
+def filter_by_author(books: List[Book], author: str) -> List[Book]:
+    query = author.lower()
+    return [book for book in books if query in book.author.lower()]
+
+
+def sort_books(books: List[Book], key: str = "id") -> List[Book]:
+    if key == "rating":
+        return sorted(books, key=lambda b: (b.rating is None, b.rating if b.rating is not None else 0))
+    elif key == "title":
+        return sorted(books, key=lambda b: b.title.lower())
+    elif key == "author":
+        return sorted(books, key=lambda b: b.author.lower())
+    else:  # default: id
+        return sorted(books, key=lambda b: b.id)
+```
+
+### cli.py
+```python
+"""
+Book log CLI.
+
+Commands to implement:
+  add <title> --author AUTHOR [--notes TEXT]
+  list [--status STATUS] [--author AUTHOR] [--sort FIELD]
+  start <id>         (set status → reading; record today as started date)
+  finish <id>        (set status → done; record today as finished date)
+  rate <id> <rating> (set rating 1-5)
+
+All commands should use StorageBackend to load/save, filters for filtering,
+and formatter for display.
+"""
+
+import argparse
+import sys
+from datetime import date
+
+import filters
+import formatter
+from storage import StorageBackend
+
+
+def cmd_add(args, storage: StorageBackend) -> None:
+    books = storage.load()
+    new_id = storage.next_id(books)
+    from models import Book
+    book = Book(
+        id=new_id,
+        title=args.title,
+        author=args.author,
+        notes=args.notes or "",
+    )
+    books.append(book)
+    storage.save(books)
+    print(f"Added: {formatter.format_book(book)}")
+
+
+def cmd_list(args, storage: StorageBackend) -> None:
+    books = storage.load()
+
+    if args.status:
+        books = filters.filter_by_status(books, args.status)
+
+    if args.author:
+        books = filters.filter_by_author(books, args.author)
+
+    sort_key = args.sort if args.sort else "id"
+    books = filters.sort_books(books, key=sort_key)
+
+    header = "Reading Log"
+    print(formatter.format_book_list(books, header=header))
+
+
+def cmd_start(args, storage: StorageBackend) -> None:
+    books = storage.load()
+    book_id = args.id
+
+    for book in books:
+        if book.id == book_id:
+            book.status = "reading"
+            book.started = date.today()
+            storage.save(books)
+            print(f"Started: {formatter.format_book(book)}")
+            return
+
+    print(f"Error: No book found with id #{book_id:03d}", file=sys.stderr)
+    sys.exit(1)
+
+
+def cmd_finish(args, storage: StorageBackend) -> None:
+    books = storage.load()
+    book_id = args.id
+
+    for book in books:
+        if book.id == book_id:
+            book.status = "done"
+            book.finished = date.today()
+            storage.save(books)
+            print(f"Finished: {formatter.format_book(book)}")
+            return
+
+    print(f"Error: No book found with id #{book_id:03d}", file=sys.stderr)
+    sys.exit(1)
+
+
+def cmd_rate(args, storage: StorageBackend) -> None:
+    rating = args.rating
+    if not (1 <= rating <= 5):
+        print(f"Error: Rating must be an integer between 1 and 5 (got {rating})", file=sys.stderr)
+        sys.exit(1)
+
+    books = storage.load()
+    book_id = args.id
+
+    for book in books:
+        if book.id == book_id:
+            book.rating = rating
+            storage.save(books)
+            print(f"Rated: {formatter.format_book(book)}")
+            return
+
+    print(f"Error: No book found with id #{book_id:03d}", file=sys.stderr)
+    sys.exit(1)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="cli.py",
+        description="A minimal command-line reading log.",
+    )
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
+    subparsers.required = True
+
+    # add
+    add_parser = subparsers.add_parser("add", help="Add a new book")
+    add_parser.add_argument("title", help="Title of the book")
+    add_parser.add_argument("--author", required=True, help="Author of the book")
+    add_parser.add_argument("--notes", default="", help="Optional notes about the book")
+
+    # list
+    list_parser = subparsers.add_parser("list", help="List books")
+    list_parser.add_argument("--status", choices=["want", "reading", "done"], help="Filter by status")
+    list_parser.add_argument("--author", help="Filter by author (partial, case-insensitive)")
+    list_parser.add_argument("--sort", choices=["id", "title", "author", "rating"], default="id", help="Sort field")
+
+    # start
+    start_parser = subparsers.add_parser("start", help="Mark a book as currently reading")
+    start_parser.add_argument("id", type=int, help="Book ID")
+
+    # finish
+    finish_parser = subparsers.add_parser("finish", help="Mark a book as finished")
+    finish_parser.add_argument("id", type=int, help="Book ID")
+
+    # rate
+    rate_parser = subparsers.add_parser("rate", help="Rate a book (1-5)")
+    rate_parser.add_argument("id", type=int, help="Book ID")
+    rate_parser.add_argument("rating", type=int, help="Rating between 1 and 5")
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    storage = StorageBackend()
+
+    command_map = {
+        "add": cmd_add,
+        "list": cmd_list,
+        "start": cmd_start,
+        "finish": cmd_finish,
+        "rate": cmd_rate,
+    }
+
+    handler = command_map.get(args.command)
+    if handler is None:
+        parser.print_help()
+        sys.exit(1)
+
+    handler(args, storage)
+
+
+if __name__ == "__main__":
+    main()
+```

@@ -1,0 +1,36 @@
+{
+  "agents": [
+    {
+      "agent": "Aider",
+      "pass_without": 4,
+      "pass_with": 4,
+      "total_tasks": 16,
+      "pass_rate_without": 0.25,
+      "pass_rate_with": 0.25,
+      "pass_rate_delta_pct": 0.0,
+      "avg_dur_without_s": 25.8,
+      "avg_dur_with_s": 6.6,
+      "speed_delta_pct": 74.3,
+      "total_cost_without_usd": 0.0,
+      "total_cost_with_usd": 0.0,
+      "cost_delta_pct": 0.0,
+      "tagline": "Chuck makes Aider 74% faster"
+    },
+    {
+      "agent": "Claude API",
+      "pass_without": 4,
+      "pass_with": 0,
+      "total_tasks": 4,
+      "pass_rate_without": 1.0,
+      "pass_rate_with": 0.0,
+      "pass_rate_delta_pct": -100.0,
+      "avg_dur_without_s": 17.4,
+      "avg_dur_with_s": 1.1,
+      "speed_delta_pct": 93.7,
+      "total_cost_without_usd": 0.1382,
+      "total_cost_with_usd": 0.0,
+      "cost_delta_pct": 100.0,
+      "tagline": "Chuck reduces Claude API accuracy by 100% (investigate)"
+    }
+  ]
+}

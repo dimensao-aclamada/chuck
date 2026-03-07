@@ -1,0 +1,6 @@
+All four files are implemented. Here's a summary of what was done:
+
+- **`storage.py`**: `save()` serializes to JSON, `load()` deserializes or returns `[]` if the file doesn't exist.
+- **`filters.py`**: `filter_by_category` filters by equality, `filter_by_date_range` uses inclusive bounds, `sort_expenses` maps key names to lambda sort keys.
+- **`reports.py`**: `total_by_category` accumulates per-category dollar totals, `grand_total` sums all amounts.
+- **`cli.py`**: `argparse` with three subcommands (`add`, `list`, `summary`), each delegating to the appropriate modules. `--from`/`--to` use `dest=` to avoid the Python keyword clash.

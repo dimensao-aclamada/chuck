@@ -1,0 +1,30 @@
+[2026-03-05 10:27:43] model : claude-sonnet-4-6
+[2026-03-05 10:27:43] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_api_benchmark_logs/20260305_102743
+[2026-03-05 10:27:43] ===== PHASE 0: Skipped (--skip-detect) =====
+[2026-03-05 10:27:43] ===== PHASE 1: without Chuck =====
+[2026-03-05 10:27:43] >>> START task=01-task-manager chuck=no
+[2026-03-05 10:28:00]   VERIFY: PASS (16s) tokens=1685+1800 cost=$0.0321
+[2026-03-05 10:28:00] <<< DONE task=01-task-manager chuck=no verify=1 cost=$0.0321
+[2026-03-05 10:28:00] >>> START task=02-expense-tracker chuck=no
+[2026-03-05 10:28:18]   VERIFY: PASS (17s) tokens=2094+1956 cost=$0.0356
+[2026-03-05 10:28:18] <<< DONE task=02-expense-tracker chuck=no verify=1 cost=$0.0356
+[2026-03-05 10:28:18] >>> START task=03-contact-book chuck=no
+[2026-03-05 10:28:36]   VERIFY: PASS (18s) tokens=1746+1913 cost=$0.0339
+[2026-03-05 10:28:36] <<< DONE task=03-contact-book chuck=no verify=1 cost=$0.0339
+[2026-03-05 10:28:36] >>> START task=04-book-log chuck=no
+[2026-03-05 10:28:55]   VERIFY: PASS (18s) tokens=1986+2043 cost=$0.0366
+[2026-03-05 10:28:55] <<< DONE task=04-book-log chuck=no verify=1 cost=$0.0366
+[2026-03-05 10:28:55] ===== PHASE 2: with Chuck =====
+[2026-03-05 10:28:55] >>> START task=01-task-manager chuck=yes
+[2026-03-05 10:28:56]   Chuck context: 123349 words
+[2026-03-05 10:28:57]   API ERROR: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'prompt is too long: 323536 tokens > 200000 maximum'}, 'request_id': 'req_011CYjmyc83FFUF4mqUm9rZY'}
+[2026-03-05 10:28:57] >>> START task=02-expense-tracker chuck=yes
+[2026-03-05 10:28:57]   Chuck context: 123530 words
+[2026-03-05 10:28:58]   API ERROR: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'prompt is too long: 324540 tokens > 200000 maximum'}, 'request_id': 'req_011CYjmyhhthMpNyirTV3aMD'}
+[2026-03-05 10:28:58] >>> START task=03-contact-book chuck=yes
+[2026-03-05 10:28:59]   Chuck context: 123463 words
+[2026-03-05 10:29:00]   API ERROR: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'prompt is too long: 324119 tokens > 200000 maximum'}, 'request_id': 'req_011CYjmyoWQ16fpyQXjoSZVV'}
+[2026-03-05 10:29:00] >>> START task=04-book-log chuck=yes
+[2026-03-05 10:29:01]   Chuck context: 123612 words
+[2026-03-05 10:29:03]   API ERROR: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'prompt is too long: 324856 tokens > 200000 maximum'}, 'request_id': 'req_011CYjmyyiK8cDEKPmEMNV9e'}
+[2026-03-05 10:29:03] ===== Benchmark complete =====

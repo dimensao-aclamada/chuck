@@ -1,0 +1,16 @@
+All three files are implemented. Here's a summary of what was done:
+
+**`storage.py`**
+- `save()`: serializes tasks via `to_dict()` and writes JSON to `self.path`
+- `load()`: returns `[]` if file absent, otherwise reads and deserializes via `Task.from_dict()`
+
+**`filters.py`**
+- `filter_by_status()`: list comprehension matching `task.status`
+- `filter_by_project()`: list comprehension matching `task.project`
+- `sort_tasks()`: sorts by `id` (default), `project` (alphabetic), or `due` (with `None` last via `(t.due is None, t.due)` tuple key)
+
+**`cli.py`**
+- Three subcommands via `argparse`: `add`, `list`, `done`
+- `add`: creates a `Task` with next available id, saves, prints it
+- `list`: loads, applies optional project/status filters and sort, prints formatted list
+- `done`: finds task by id, sets `status = "done"`, saves, prints it

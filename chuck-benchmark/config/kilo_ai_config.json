@@ -1,0 +1,9 @@
+{
+  "_comment": "Kilo.ai integration configuration. Sensitive values (api_key) must be set via environment variables, not here.",
+  "base_url": "https://api.kilo.ai/api/gateway",
+  "model": "claude-sonnet-4-6",
+  "max_retries": 3,
+  "retry_delay_seconds": 1.0,
+  "timeout_seconds": 60,
+  "max_tokens": 4096
+}

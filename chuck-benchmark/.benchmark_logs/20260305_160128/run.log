@@ -1,0 +1,43 @@
+[2026-03-05 16:01:28] goose :  1.23.2
+[2026-03-05 16:01:28] chuck : chuck 1.0.0
+[2026-03-05 16:01:28] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.benchmark_logs/20260305_160128
+[2026-03-05 16:01:28] ===== PHASE 0: Skipped (--skip-detect) =====
+[2026-03-05 16:01:28] ===== PHASE 1: without Chuck =====
+[2026-03-05 16:01:28] >>> START task=01-task-manager chuck=no
+[2026-03-05 16:01:28]   Running st8 mission (goose)
+[2026-03-05 16:08:32]   VERIFY: PASS (423s)
+[2026-03-05 16:08:32] <<< DONE task=01-task-manager chuck=no verify=1
+[2026-03-05 16:08:32] >>> START task=02-expense-tracker chuck=no
+[2026-03-05 16:08:32]   Running st8 mission (goose)
+[2026-03-05 16:15:44]   VERIFY: FAIL (432s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.benchmark_logs/20260305_160128/02-expense-tracker_chuck_no_verify.txt
+[2026-03-05 16:15:44] <<< DONE task=02-expense-tracker chuck=no verify=0
+[2026-03-05 16:15:44] >>> START task=03-contact-book chuck=no
+[2026-03-05 16:15:44]   Running st8 mission (goose)
+[2026-03-05 16:29:53]   VERIFY: PASS (849s)
+[2026-03-05 16:29:53] <<< DONE task=03-contact-book chuck=no verify=1
+[2026-03-05 16:29:53] >>> START task=04-book-log chuck=no
+[2026-03-05 16:29:53]   Running st8 mission (goose)
+[2026-03-05 16:36:06]   VERIFY: PASS (373s)
+[2026-03-05 16:36:06] <<< DONE task=04-book-log chuck=no verify=1
+[2026-03-05 16:36:06] ===== PHASE 2: with Chuck =====
+[2026-03-05 16:36:06] >>> START task=01-task-manager chuck=yes
+[2026-03-05 16:36:07]   Chuck context:      587 words
+[2026-03-05 16:36:07]   Running st8 mission (goose)
+[2026-03-05 16:52:31]   VERIFY: PASS (984s)
+[2026-03-05 16:52:31] <<< DONE task=01-task-manager chuck=yes verify=1
+[2026-03-05 16:52:31] >>> START task=02-expense-tracker chuck=yes
+[2026-03-05 16:52:32]   Chuck context:      704 words
+[2026-03-05 16:52:32]   Running st8 mission (goose)
+[2026-03-05 17:03:08]   VERIFY: PASS (636s)
+[2026-03-05 17:03:08] <<< DONE task=02-expense-tracker chuck=yes verify=1
+[2026-03-05 17:03:08] >>> START task=03-contact-book chuck=yes
+[2026-03-05 17:03:09]   Chuck context:      573 words
+[2026-03-05 17:03:09]   Running st8 mission (goose)
+[2026-03-05 17:08:27]   VERIFY: PASS (317s)
+[2026-03-05 17:08:27] <<< DONE task=03-contact-book chuck=yes verify=1
+[2026-03-05 17:08:27] >>> START task=04-book-log chuck=yes
+[2026-03-05 17:08:27]   Chuck context:      658 words
+[2026-03-05 17:08:27]   Running st8 mission (goose)
+[2026-03-05 17:12:55]   VERIFY: PASS (267s)
+[2026-03-05 17:12:55] <<< DONE task=04-book-log chuck=yes verify=1
+[2026-03-05 17:12:55] ===== Benchmark complete =====

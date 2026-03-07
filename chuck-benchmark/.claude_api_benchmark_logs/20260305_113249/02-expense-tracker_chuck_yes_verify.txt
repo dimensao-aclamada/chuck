@@ -1,0 +1,7 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added expense #001: $12.50 [food] lunch
+Added expense #002: $45.00 [transport] taxi to airport
+Added expense #003: $8.99 [food] coffee and snack
+
+=== All commands passed ===

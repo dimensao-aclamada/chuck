@@ -1,0 +1,230 @@
+{
+  "context": "chuck-test",
+  "timestamp": "2026-03-02T16:30:55.822641+00:00",
+  "files": {
+    ".claude/settings.local.json": {
+      "path": ".claude/settings.local.json",
+      "size": 494,
+      "hash": "c8b8fb15267f69fac7c0b1adef46e2242e389267a7a46c073c9297caf61a036c",
+      "modified": 1772458622.5415385,
+      "tokens": 188
+    },
+    ".gitignore": {
+      "path": ".gitignore",
+      "size": 335,
+      "hash": "789ac085a66d12a021f12fd62a99012759716d8976898e9237903bb4fa7a3977",
+      "modified": 1772458622.544457,
+      "tokens": 114
+    },
+    ".st8/MISSION.md": {
+      "path": ".st8/MISSION.md",
+      "size": 1389,
+      "hash": "0f5c1a2616953f7e55880567f2b16f0b72da1b318a950628fbc3a8a71a1c3a75",
+      "modified": 1772469031.3573294,
+      "tokens": 277
+    },
+    ".st8/REPORT.md": {
+      "path": ".st8/REPORT.md",
+      "size": 805,
+      "hash": "7643f273e50318767df49d65380ef9bf9d136167ffc572b76858842f42957045",
+      "modified": 1772469003.5877233,
+      "tokens": 164
+    },
+    ".st8/config.json": {
+      "path": ".st8/config.json",
+      "size": 360,
+      "hash": "13a51c9546d398594c38fdccc91afbe10c03e5ab4715756b9f15ad49c2baf463",
+      "modified": 1772469003.5868738,
+      "tokens": 147
+    },
+    ".st8/deploy.json": {
+      "path": ".st8/deploy.json",
+      "size": 3341,
+      "hash": "048cb03c1a343d05b81827234f185583e43637d3e308559ccec32db4ffab80e5",
+      "modified": 1772458622.5390432,
+      "tokens": 915
+    },
+    ".st8/dev/hashes.json": {
+      "path": ".st8/dev/hashes.json",
+      "size": 601,
+      "hash": "027610486b51509addbef53e4b16c739d002fa7539c58143533e74a2af9b4279",
+      "modified": 1772469003.5860026,
+      "tokens": 306
+    },
+    ".st8/history.json": {
+      "path": ".st8/history.json",
+      "size": 2000,
+      "hash": "3a6166b0e31937fd9f2f602c90ad35fd4185a92bd0744893c71ccba4405b2574",
+      "modified": 1772469003.5870104,
+      "tokens": 712
+    },
+    ".st8/mission_reports/MISSION_20260302_134127_create-a-demonstration-project-showcasing-chuck-by.md": {
+      "path": ".st8/mission_reports/MISSION_20260302_134127_create-a-demonstration-project-showcasing-chuck-by.md",
+      "size": 1389,
+      "hash": "0f5c1a2616953f7e55880567f2b16f0b72da1b318a950628fbc3a8a71a1c3a75",
+      "modified": 1772458887.7117288,
+      "tokens": 277
+    },
+    ".st8/mission_reports/MISSION_20260302_163003_create-a-demonstration-project-showcasing-chuck-by.md": {
+      "path": ".st8/mission_reports/MISSION_20260302_163003_create-a-demonstration-project-showcasing-chuck-by.md",
+      "size": 1389,
+      "hash": "0f5c1a2616953f7e55880567f2b16f0b72da1b318a950628fbc3a8a71a1c3a75",
+      "modified": 1772469003.57752,
+      "tokens": 277
+    },
+    ".st8/mission_reports/REPORT_20260302_134127_create-a-demonstration-project-showcasing-chuck-by.md": {
+      "path": ".st8/mission_reports/REPORT_20260302_134127_create-a-demonstration-project-showcasing-chuck-by.md",
+      "size": 2433,
+      "hash": "046e8ce84b79024c537c47b87a4b50d4855fc03b8eb80af2090586af75e7f7ab",
+      "modified": 1772458887.712137,
+      "tokens": 540
+    },
+    ".st8/mission_reports/REPORT_20260302_163003_create-a-demonstration-project-showcasing-chuck-by.md": {
+      "path": ".st8/mission_reports/REPORT_20260302_163003_create-a-demonstration-project-showcasing-chuck-by.md",
+      "size": 2487,
+      "hash": "7b7a04fd4be0085e3ee3f3bd53a34c378f489aca45a5ed09d808ce4422389b28",
+      "modified": 1772469003.5777144,
+      "tokens": 561
+    },
+    ".st8/revert_stage/.claude/settings.local.json": {
+      "path": ".st8/revert_stage/.claude/settings.local.json",
+      "size": 494,
+      "hash": "c8b8fb15267f69fac7c0b1adef46e2242e389267a7a46c073c9297caf61a036c",
+      "modified": 1772458622.5415385,
+      "tokens": 188
+    },
+    ".st8/revert_stage/.gitignore": {
+      "path": ".st8/revert_stage/.gitignore",
+      "size": 335,
+      "hash": "789ac085a66d12a021f12fd62a99012759716d8976898e9237903bb4fa7a3977",
+      "modified": 1772458622.544457,
+      "tokens": 114
+    },
+    ".st8/revert_stage/README.md": {
+      "path": ".st8/revert_stage/README.md",
+      "size": 1510,
+      "hash": "c4ddc67801bbe228bfb49b911ba66a915bb3d93df1759f18c4513de8ae11bfa4",
+      "modified": 1772458788.3598723,
+      "tokens": 432
+    },
+    ".st8/revert_stage/main.py": {
+      "path": ".st8/revert_stage/main.py",
+      "size": 1591,
+      "hash": "07fba5887bc33c77cfccd28a331962fff1a520d1c79fa25bb8d99148789e5e2b",
+      "modified": 1772458778.6693034,
+      "tokens": 450
+    },
+    ".st8/revert_stage/mock01.py": {
+      "path": ".st8/revert_stage/mock01.py",
+      "size": 402,
+      "hash": "32983b859d10d0754669d78c1bc441c3aea33149cb3be08171c539452a4aa642",
+      "modified": 1772458242.7573924,
+      "tokens": 94
+    },
+    ".st8/revert_stage/mock02.py": {
+      "path": ".st8/revert_stage/mock02.py",
+      "size": 701,
+      "hash": "e39a6533b11d96b6f6221062af4e19e47ee7c20cea161c847941b6793c65d640",
+      "modified": 1772458267.2902834,
+      "tokens": 172
+    },
+    ".st8/revert_stage/mock03.py": {
+      "path": ".st8/revert_stage/mock03.py",
+      "size": 617,
+      "hash": "f471dcee135231aa76ff6d621b59c3d7df31e25d80d3d7316258be4cfaf86167",
+      "modified": 1772458281.3556445,
+      "tokens": 142
+    },
+    ".st8/revert_state.json": {
+      "path": ".st8/revert_state.json",
+      "size": 97,
+      "hash": "9097f9b63535d290186c026cd65b7d5d53313a98c982f639963050ac4c836ac1",
+      "modified": 1772469003.583833,
+      "tokens": 40
+    },
+    ".st8/stage/.claude/settings.local.json": {
+      "path": ".st8/stage/.claude/settings.local.json",
+      "size": 494,
+      "hash": "c8b8fb15267f69fac7c0b1adef46e2242e389267a7a46c073c9297caf61a036c",
+      "modified": 1772458622.5415385,
+      "tokens": 188
+    },
+    ".st8/stage/.gitignore": {
+      "path": ".st8/stage/.gitignore",
+      "size": 335,
+      "hash": "789ac085a66d12a021f12fd62a99012759716d8976898e9237903bb4fa7a3977",
+      "modified": 1772458622.544457,
+      "tokens": 114
+    },
+    ".st8/stage/README.md": {
+      "path": ".st8/stage/README.md",
+      "size": 1510,
+      "hash": "c4ddc67801bbe228bfb49b911ba66a915bb3d93df1759f18c4513de8ae11bfa4",
+      "modified": 1772458788.3598723,
+      "tokens": 432
+    },
+    ".st8/stage/main.py": {
+      "path": ".st8/stage/main.py",
+      "size": 1591,
+      "hash": "07fba5887bc33c77cfccd28a331962fff1a520d1c79fa25bb8d99148789e5e2b",
+      "modified": 1772458778.6693034,
+      "tokens": 450
+    },
+    ".st8/stage/mock01.py": {
+      "path": ".st8/stage/mock01.py",
+      "size": 402,
+      "hash": "32983b859d10d0754669d78c1bc441c3aea33149cb3be08171c539452a4aa642",
+      "modified": 1772458242.7573924,
+      "tokens": 94
+    },
+    ".st8/stage/mock02.py": {
+      "path": ".st8/stage/mock02.py",
+      "size": 701,
+      "hash": "e39a6533b11d96b6f6221062af4e19e47ee7c20cea161c847941b6793c65d640",
+      "modified": 1772458267.2902834,
+      "tokens": 172
+    },
+    ".st8/stage/mock03.py": {
+      "path": ".st8/stage/mock03.py",
+      "size": 617,
+      "hash": "f471dcee135231aa76ff6d621b59c3d7df31e25d80d3d7316258be4cfaf86167",
+      "modified": 1772458281.3556445,
+      "tokens": 142
+    },
+    ".st8/state.json": {
+      "path": ".st8/state.json",
+      "size": 267,
+      "hash": "9799284eae9c15abb1f1276aa5ad884a0764663ea465d0591ec1de300ae64c79",
+      "modified": 1772469003.5867722,
+      "tokens": 127
+    },
+    "README.md": {
+      "path": "README.md",
+      "size": 1510,
+      "hash": "c4ddc67801bbe228bfb49b911ba66a915bb3d93df1759f18c4513de8ae11bfa4",
+      "modified": 1772458788.3598723,
+      "tokens": 432
+    },
+    "mock01.py": {
+      "path": "mock01.py",
+      "size": 402,
+      "hash": "32983b859d10d0754669d78c1bc441c3aea33149cb3be08171c539452a4aa642",
+      "modified": 1772458242.7573924,
+      "tokens": 94
+    },
+    "mock02.py": {
+      "path": "mock02.py",
+      "size": 701,
+      "hash": "e39a6533b11d96b6f6221062af4e19e47ee7c20cea161c847941b6793c65d640",
+      "modified": 1772458267.2902834,
+      "tokens": 172
+    },
+    "mock03.py": {
+      "path": "mock03.py",
+      "size": 617,
+      "hash": "f471dcee135231aa76ff6d621b59c3d7df31e25d80d3d7316258be4cfaf86167",
+      "modified": 1772458281.3556445,
+      "tokens": 142
+    }
+  }
+}

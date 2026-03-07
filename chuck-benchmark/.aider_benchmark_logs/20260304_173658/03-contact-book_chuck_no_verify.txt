@@ -1,0 +1,32 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added contact: Alice Smith (id=1)
+Added contact: Bob Jones (id=2)
+Added contact: Carol Wu (id=3)
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+  #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+  #003 Carol Wu
+        phone: 555-9876
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+  #002 Bob Jones
+        email: bob@example.com
+        tags:  work
+Added tag 'friend' to contact 'Carol Wu' (id=3).
+Deleted contact with id=2.
+  #001 Alice Smith
+        email: alice@example.com
+        tags:  work, friend
+  #003 Carol Wu
+        phone: 555-9876
+        tags:  friend
+
+=== All commands passed ===

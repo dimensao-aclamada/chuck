@@ -1,0 +1,4 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+
+=== All commands passed ===

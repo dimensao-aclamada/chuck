@@ -1,0 +1,229 @@
+──────────────────────────────────────────────────────────────────────
+Aider v0.86.2
+Model: claude-sonnet-4-6 with whole edit format, infinite output
+Git repo: none
+Repo-map: disabled
+Added cli.py to the chat.
+Added filters.py to the chat.
+Added storage.py to the chat.
+
+I'll implement all three files. Based on the existing modules, I can  
+infer that Task is a dataclass with fields like id, title, project,   
+due, notes, and status, and that formatter has a display function. Let
+me implement everything now.                                          
+
+----------------------------------------------------------------------
+
+Changes needed:                                                       
+
+ 1 storage.py — Implement save() to serialize tasks to JSON and load()
+   to deserialize them, handling a missing file gracefully.           
+ 2 filters.py — Implement filter_by_status(), filter_by_project(), and
+   sort_tasks() with None-safe due date sorting.                      
+ 3 cli.py — Build the full argparse CLI with add, list, and done      
+   subcommands wired to storage, filters, and formatter.              
+
+----------------------------------------------------------------------
+
+storage.py                                                            
+
+                                                                      
+@@ -4,5 +4,6 @@                                                       
+ from models import Task                                              
+     def __init__(self, path: str = DATA_FILE):                       
+         self.path = path                                             
+                                                                      
+     def save(self, tasks: List[Task]) -> None:                       
+-        # TODO: serialize tasks to JSON and write to self.path       
+-        raise NotImplementedError                                    
++        data = [task.__dict__ for task in tasks]                     
++        with open(self.path, "w", encoding="utf-8") as f:            
++            json.dump(data, f, indent=2, default=str)                
+                                                                      
+     def load(self) -> List[Task]:                                    
+-        # TODO: read self.path and deserialize into a list of Task   
+objects.                                                              
+-        # Return an empty list if the file does not exist.           
+-        raise NotImplementedError                                    
++        if not os.path.exists(self.path):                            
++            return []                                                
++        with open(self.path, "r", encoding="utf-8") as f:            
++            data = json.load(f)                                      
++        return [Task(**item) for item in data]                       
+                                                                      
+     def next_id(self, tasks: List[Task]) -> int:                     
+         return max((t.id for t in tasks), default=0) + 1             
+                                                                      
+
+filters.py                                                            
+
+                                                                      
+@@ -1,5 +1,6 @@                                                       
+ from typing import List, Optional                                    
+ from models import Task                                              
+                                                                      
+                                                                      
+ def filter_by_status(tasks: List[Task], status: str) -> List[Task]:  
+-    # TODO: return only tasks whose status matches the given string  
+-    raise NotImplementedError                                        
++    return [task for task in tasks if task.status == status]         
+                                                                      
+                                                                      
+ def filter_by_project(tasks: List[Task], project: str) -> List[Task]:
+-    # TODO: return only tasks belonging to the given project         
+-    raise NotImplementedError                                        
++    return [task for task in tasks if task.project == project]       
+                                                                      
+                                                                      
+ def sort_tasks(tasks: List[Task], key: str = "id") -> List[Task]:    
++    if key == "due":                                                 
++        return sorted(tasks, key=lambda t: (t.due is None, t.due))   
+-    raise NotImplementedError                                        
++    if key == "due":                                                 
++        return sorted(tasks, key=lambda t: (t.due is None, t.due))   
++    elif key == "project":                                           
++        return sorted(tasks, key=lambda t: (t.project is None,       
+t.project or ""))                                                     
++    else:                                                            
++        return sorted(tasks, key=lambda t: t.id)                     
+                                                                      
+
+cli.py                                                                
+
+                                                                      
+@@ -1,5 +1,6 @@                                                       
+ """                                                                  
+ Task manager CLI.                                                    
+                                                                      
+-Commands to implement:                                               
++Commands:                                                            
+   add <title> [--project PROJECT] [--due YYYY-MM-DD] [--notes TEXT]  
+   list [--project PROJECT] [--status STATUS] [--sort FIELD]          
+   done <task_id>                                                     
+-                                                                     
+-All commands should use StorageBackend to load/save, filters for     
+filtering,                                                            
+-and formatter for display.                                           
+ """                                                                  
+                                                                      
++import argparse                                                      
++import sys                                                           
++from storage import StorageBackend                                   
++import filters                                                       
++import formatter                                                     
++from models import Task                                              
++                                                                     
++                                                                     
++def cmd_add(args, storage: StorageBackend) -> None:                  
++    tasks = storage.load()                                           
++    new_task = Task(                                                 
++        id=storage.next_id(tasks),                                   
++        title=args.title,                                            
++        project=args.project,                                        
++        due=args.due,                                                
++        notes=args.notes,                                            
++        status="todo",                                               
++    )                                                                
++    tasks.append(new_task)                                           
++    storage.save(tasks)                                              
++    print(f"Added task #{new_task.id}: {new_task.title}")            
++                                                                     
++                                                                     
++def cmd_list(args, storage: StorageBackend) -> None:                 
++    tasks = storage.load()                                           
++                                                                     
++    if args.project:                                                 
++        tasks = filters.filter_by_project(tasks, args.project)       
++                                                                     
++    if args.status:                                                  
++        tasks = filters.filter_by_status(tasks, args.status)         
++                                                                     
++    sort_key = args.sort if args.sort else "id"                      
++    tasks = filters.sort_tasks(tasks, key=sort_key)                  
++                                                                     
++    formatter.print_tasks(tasks)                                     
++                                                                     
++                                                                     
++def cmd_done(args, storage: StorageBackend) -> None:                 
++    tasks = storage.load()                                           
++    task_id = args.task_id                                           
++                                                                     
++    for task in tasks:                                               
++        if task.id == task_id:                                       
++            task.status = "done"                                     
++            storage.save(tasks)                                      
++            print(f"Marked task #{task_id} as done.")                
++            return                                                   
++                                                                     
++    print(f"Error: No task found with id {task_id}.",                
+file=sys.stderr)                                                      
++    sys.exit(1)                                                      
++                                                                     
++                                                                     
++def build_parser() -> argparse.ArgumentParser:                       
++    parser = argparse.ArgumentParser(                                
++        prog="cli.py",                                               
++        description="A minimal command-line task manager.",          
++    )                                                                
++    subparsers = parser.add_subparsers(dest="command",               
+metavar="COMMAND")                                                    
++    subparsers.required = True                                       
++                                                                     
++    # --- add ---                                                    
++    add_parser = subparsers.add_parser("add", help="Add a new task.")
++    add_parser.add_argument("title", help="Title of the task.")      
++    add_parser.add_argument("--project", default=None, help="Project 
+name.")                                                               
++    add_parser.add_argument("--due", default=None,                   
+metavar="YYYY-MM-DD", help="Due date.")                               
++    add_parser.add_argument("--notes", default=None, help="Optional  
+notes.")                                                              
++                                                                     
++    # --- list ---                                                   
++    list_parser = subparsers.add_parser("list", help="List tasks.")  
++    list_parser.add_argument("--project", default=None, help="Filter 
+by project.")                                                         
++    list_parser.add_argument("--status", default=None, help="Filter  
+by status (e.g. todo, done).")                                        
++    list_parser.add_argument(                                        
++        "--sort",                                                    
++        default="id",                                                
++        choices=["id", "due", "project"],                            
++        help="Sort field (default: id).",                            
++    )                                                                
++                                                                     
++    # --- done ---                                                   
++    done_parser = subparsers.add_parser("done", help="Mark a task as 
+done.")                                                               
++    done_parser.add_argument("task_id", type=int, help="ID of the    
+task to mark done.")                                                  
++                                                                     
++    return parser                                                    
++                                                                     
++                                                                     
++def main() -> None:                                                  
++    parser = build_parser()                                          
++    args = parser.parse_args()                                       
++                                                                     
++    storage = StorageBackend()                                       
++                                                                     
++    if args.command == "add":                                        
++    if args.command == "add":                                        
++        cmd_add(args, storage)                                       
++    elif args.command == "list":                                     
++        cmd_list(args, storage)                                      
++    elif args.command == "done":                                     
++        cmd_done(args, storage)                                      
++    else:                                                            
++        parser.print_help()                                          
++        sys.exit(1)                                                  
++                                                                     
++                                                                     
++if __name__ == "__main__":                                           
++    main()                                                           
+                                                                      
+
+Tokens: 1.6k sent, 1.5k received. Cost: $0.03 message, $0.03 session.
+Applied edit to storage.py
+Applied edit to cli.py
+Applied edit to filters.py

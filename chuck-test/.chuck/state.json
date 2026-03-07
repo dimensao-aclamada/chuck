@@ -1,0 +1,13 @@
+{
+  "last_snap": "2026-03-02T16:30:55.822641+00:00",
+  "files": 32,
+  "tokens": 8669,
+  "changes_since_snap": {
+    "files": 0,
+    "tokens_delta": 0
+  },
+  "paths": {
+    "snap": ".chuck/manifest.json",
+    "patch": ".chuck/patch.md"
+  }
+}

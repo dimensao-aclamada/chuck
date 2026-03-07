@@ -1,0 +1,13 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added task #1: Buy milk
+Added task #2: Write report
+Traceback (most recent call last):
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 117, in <module>
+    main()
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 108, in main
+    cmd_list(args, backend)
+  File "/Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/cli.py", line 48, in cmd_list
+    formatter.print_tasks(tasks)
+    ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'formatter' has no attribute 'print_tasks'

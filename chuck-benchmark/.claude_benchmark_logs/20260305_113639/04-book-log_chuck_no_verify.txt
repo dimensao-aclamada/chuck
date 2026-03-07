@@ -1,0 +1,7 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+
+
+
+FAIL [list shows Pragmatic Programmer]: expected 'Pragmatic' in output
+

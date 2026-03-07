@@ -1,0 +1,17 @@
+All three files are implemented. Here's a summary of what was done:
+
+**`storage.py`**
+- `save()`: serializes contacts to JSON via `to_dict()` and writes to `self.path`
+- `load()`: reads JSON and deserializes via `Contact.from_dict()`, returns `[]` if file missing
+
+**`search.py`**
+- `search_by_name()`: case-insensitive substring match on `name`
+- `search_by_tag()`: case-insensitive exact match against each tag
+- `search_any()`: checks name, email, and tags for partial match; each contact appears once
+
+**`cli.py`**
+- `add`: creates a `Contact` with next available id, saves
+- `list`: loads and optionally sorts by name, prints via `format_contact_list`
+- `search`: uses `search_by_tag` when `--tag` is given, `search_any` otherwise
+- `tag`: finds contact by id, appends tag only if not already present
+- `delete`: filters out the contact by id, saves remainder

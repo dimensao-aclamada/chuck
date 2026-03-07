@@ -1,0 +1,17 @@
+All three files are implemented. Here's a summary of what was done:
+
+**`storage.py`**
+- `save()`: serializes books via `to_dict()` and writes JSON to `self.path`
+- `load()`: returns empty list if file missing, otherwise reads JSON and deserializes via `Book.from_dict()`
+
+**`filters.py`**
+- `filter_by_status()`: simple equality match on `book.status`
+- `filter_by_author()`: case-insensitive substring match
+- `sort_books()`: for `rating`, sorts with `None` last using a tuple key; for other fields, uses `getattr`
+
+**`cli.py`**
+- Five subcommands via `argparse`: `add`, `list`, `start`, `finish`, `rate`
+- `start` sets `status="reading"` and `started=date.today()`
+- `finish` sets `status="done"` and `finished=date.today()`
+- `rate` validates the rating is 1–5 before saving
+- All commands delegate to `StorageBackend`, `filters`, and `formatter`

@@ -1,0 +1,44 @@
+[2026-03-05 10:25:31] aider : aider 0.86.2
+[2026-03-05 10:25:31] chuck : chuck 1.0.0
+[2026-03-05 10:25:31] model : claude-sonnet-4-6
+[2026-03-05 10:25:31] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529
+[2026-03-05 10:25:31] ===== PHASE 0: Skipped (--skip-detect) =====
+[2026-03-05 10:25:31] ===== PHASE 1: without Chuck =====
+[2026-03-05 10:25:31] >>> START task=01-task-manager chuck=no
+[2026-03-05 10:25:32]   Running aider on: storage.py filters.py cli.py
+[2026-03-05 10:25:54]   VERIFY: FAIL (23s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/01-task-manager_chuck_no_verify.txt
+[2026-03-05 10:25:54] <<< DONE task=01-task-manager chuck=no verify=0 cost=$0.03
+[2026-03-05 10:25:54] >>> START task=02-expense-tracker chuck=no
+[2026-03-05 10:25:54]   Running aider on: storage.py filters.py reports.py cli.py
+[2026-03-05 10:26:20]   VERIFY: FAIL (26s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/02-expense-tracker_chuck_no_verify.txt
+[2026-03-05 10:26:20] <<< DONE task=02-expense-tracker chuck=no verify=0 cost=$0.04
+[2026-03-05 10:26:20] >>> START task=03-contact-book chuck=no
+[2026-03-05 10:26:20]   Running aider on: storage.py search.py cli.py
+[2026-03-05 10:26:52]   VERIFY: FAIL (32s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/03-contact-book_chuck_no_verify.txt
+[2026-03-05 10:26:52] <<< DONE task=03-contact-book chuck=no verify=0 cost=$0.04
+[2026-03-05 10:26:52] >>> START task=04-book-log chuck=no
+[2026-03-05 10:26:52]   Running aider on: storage.py filters.py cli.py
+[2026-03-05 10:27:16]   VERIFY: PASS (24s)
+[2026-03-05 10:27:16] <<< DONE task=04-book-log chuck=no verify=1 cost=$0.03
+[2026-03-05 10:27:16] ===== PHASE 2: with Chuck =====
+[2026-03-05 10:27:16] >>> START task=01-task-manager chuck=yes
+[2026-03-05 10:27:16]   Chuck context:    95639 words (task stubs only)
+[2026-03-05 10:27:16]   Running aider on: storage.py filters.py cli.py
+[2026-03-05 10:27:23]   VERIFY: FAIL (7s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/01-task-manager_chuck_yes_verify.txt
+[2026-03-05 10:27:23] <<< DONE task=01-task-manager chuck=yes verify=0 cost=$0.66
+[2026-03-05 10:27:23] >>> START task=02-expense-tracker chuck=yes
+[2026-03-05 10:27:24]   Chuck context:    96312 words (task stubs only)
+[2026-03-05 10:27:24]   Running aider on: storage.py filters.py reports.py cli.py
+[2026-03-05 10:27:31]   VERIFY: FAIL (6s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/02-expense-tracker_chuck_yes_verify.txt
+[2026-03-05 10:27:31] <<< DONE task=02-expense-tracker chuck=yes verify=0 cost=$0.67
+[2026-03-05 10:27:31] >>> START task=03-contact-book chuck=yes
+[2026-03-05 10:27:31]   Chuck context:    96807 words (task stubs only)
+[2026-03-05 10:27:31]   Running aider on: storage.py search.py cli.py
+[2026-03-05 10:27:36]   VERIFY: FAIL (5s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/03-contact-book_chuck_yes_verify.txt
+[2026-03-05 10:27:36] <<< DONE task=03-contact-book chuck=yes verify=0 cost=$0.67
+[2026-03-05 10:27:36] >>> START task=04-book-log chuck=yes
+[2026-03-05 10:27:37]   Chuck context:    97524 words (task stubs only)
+[2026-03-05 10:27:37]   Running aider on: storage.py filters.py cli.py
+[2026-03-05 10:27:42]   VERIFY: FAIL (5s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.aider_benchmark_logs/20260305_102529/04-book-log_chuck_yes_verify.txt
+[2026-03-05 10:27:42] <<< DONE task=04-book-log chuck=yes verify=0 cost=$0.67
+[2026-03-05 10:27:42] ===== Benchmark complete =====

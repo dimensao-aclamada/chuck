@@ -1,0 +1,342 @@
+I'll read through the existing complete files first to understand the data structures, then implement the stubs.
+
+Let me analyze what I know from the stubs and context:
+- `config.py` has `DATA_FILE`
+- `models.py` has `Expense` with `id`, `date`, `amount_cents` (int), `category`, `desc`
+- `formatter.py` has display functions
+
+### storage.py
+```python
+import json
+import os
+from typing import List
+
+from config import DATA_FILE
+from models import Expense
+
+
+class StorageBackend:
+    def __init__(self, path: str = DATA_FILE):
+        self.path = path
+
+    def save(self, expenses: List[Expense]) -> None:
+        # Serialize expenses to JSON and write to self.path
+        data = []
+        for e in expenses:
+            data.append({
+                "id": e.id,
+                "date": e.date.isoformat(),
+                "amount_cents": e.amount_cents,
+                "category": e.category,
+                "desc": e.desc,
+            })
+        os.makedirs(os.path.dirname(self.path) if os.path.dirname(self.path) else ".", exist_ok=True)
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+
+    def load(self) -> List[Expense]:
+        # Read self.path and deserialize into a list of Expense objects.
+        # Return an empty list if the file does not exist.
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        expenses = []
+        for item in data:
+            e = Expense(
+                id=item["id"],
+                date=item["date"],
+                amount_cents=item["amount_cents"],
+                category=item.get("category", "general"),
+                desc=item.get("desc", ""),
+            )
+            expenses.append(e)
+        return expenses
+
+    def next_id(self, expenses: List[Expense]) -> int:
+        return max((e.id for e in expenses), default=0) + 1
+```
+
+### filters.py
+```python
+from datetime import date
+from typing import List
+
+from models import Expense
+
+
+def filter_by_category(expenses: List[Expense], category: str) -> List[Expense]:
+    # Return only expenses whose category matches the given string (case-insensitive)
+    return [e for e in expenses if e.category.lower() == category.lower()]
+
+
+def filter_by_date_range(expenses: List[Expense], start: date, end: date) -> List[Expense]:
+    # Return expenses where start <= expense.date <= end (inclusive on both ends)
+    return [e for e in expenses if start <= e.date <= end]
+
+
+def sort_expenses(expenses: List[Expense], key: str = "id") -> List[Expense]:
+    # Sort expenses by the given key ("id", "date", "amount", or "category")
+    valid_keys = {"id", "date", "amount", "category"}
+    if key not in valid_keys:
+        raise ValueError(f"Invalid sort key '{key}'. Must be one of: {', '.join(sorted(valid_keys))}")
+
+    if key == "amount":
+        # Sort by amount_cents since that's what the model stores
+        return sorted(expenses, key=lambda e: e.amount_cents)
+    else:
+        return sorted(expenses, key=lambda e: getattr(e, key))
+```
+
+### reports.py
+```python
+from typing import Dict, List
+
+from models import Expense
+
+
+def total_by_category(expenses: List[Expense]) -> Dict[str, float]:
+    # Return a dict mapping each category name to its total in dollars (float).
+    # Only include categories that have at least one expense.
+    totals: Dict[str, float] = {}
+    for e in expenses:
+        dollars = e.amount_cents / 100.0
+        totals[e.category] = totals.get(e.category, 0.0) + dollars
+    return totals
+
+
+def grand_total(expenses: List[Expense]) -> float:
+    # Return the sum of all expense amounts in dollars (float)
+    return sum(e.amount_cents for e in expenses) / 100.0
+```
+
+### cli.py
+```python
+"""
+Expense tracker CLI.
+
+Commands:
+  add <amount> [--category CATEGORY] [--date YYYY-MM-DD] [--desc TEXT]
+  list [--category CATEGORY] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--sort FIELD]
+  summary [--from YYYY-MM-DD] [--to YYYY-MM-DD]
+"""
+
+import argparse
+import sys
+from datetime import date, datetime
+
+from config import DATA_FILE
+from models import Expense
+from storage import StorageBackend
+import filters
+import reports
+import formatter
+
+
+def parse_date(date_str: str) -> date:
+    """Parse a YYYY-MM-DD string into a date object."""
+    try:
+        return datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"Invalid date format '{date_str}'. Expected YYYY-MM-DD.")
+
+
+def cmd_add(args: argparse.Namespace, storage: StorageBackend) -> None:
+    """Handle the 'add' subcommand."""
+    expenses = storage.load()
+
+    # Convert dollars to cents
+    try:
+        amount_dollars = float(args.amount)
+    except ValueError:
+        print(f"Error: Invalid amount '{args.amount}'. Must be a number.", file=sys.stderr)
+        sys.exit(1)
+
+    if amount_dollars < 0:
+        print("Error: Amount must be non-negative.", file=sys.stderr)
+        sys.exit(1)
+
+    amount_cents = round(amount_dollars * 100)
+
+    expense_date = args.date if args.date else date.today()
+    category = args.category if args.category else "general"
+    desc = args.desc if args.desc else ""
+
+    new_id = storage.next_id(expenses)
+    expense = Expense(
+        id=new_id,
+        date=expense_date,
+        amount_cents=amount_cents,
+        category=category,
+        desc=desc,
+    )
+
+    expenses.append(expense)
+    storage.save(expenses)
+
+    print(f"Added expense #{new_id}: ${amount_dollars:.2f} [{category}]" + (f" — {desc}" if desc else ""))
+
+
+def cmd_list(args: argparse.Namespace, storage: StorageBackend) -> None:
+    """Handle the 'list' subcommand."""
+    expenses = storage.load()
+
+    if not expenses:
+        print("No expenses found.")
+        return
+
+    # Apply filters
+    if args.category:
+        expenses = filters.filter_by_category(expenses, args.category)
+
+    if args.from_date or args.to_date:
+        start = args.from_date if args.from_date else date.min
+        end = args.to_date if args.to_date else date.max
+        expenses = filters.filter_by_date_range(expenses, start, end)
+
+    if not expenses:
+        print("No expenses match the given filters.")
+        return
+
+    # Apply sorting
+    sort_key = args.sort if args.sort else "id"
+    expenses = filters.sort_expenses(expenses, sort_key)
+
+    # Display using formatter
+    formatter.print_expenses(expenses)
+
+
+def cmd_summary(args: argparse.Namespace, storage: StorageBackend) -> None:
+    """Handle the 'summary' subcommand."""
+    expenses = storage.load()
+
+    if not expenses:
+        print("No expenses found.")
+        return
+
+    # Apply date range filter if specified
+    if args.from_date or args.to_date:
+        start = args.from_date if args.from_date else date.min
+        end = args.to_date if args.to_date else date.max
+        expenses = filters.filter_by_date_range(expenses, start, end)
+
+    if not expenses:
+        print("No expenses match the given filters.")
+        return
+
+    # Generate and display summary
+    totals = reports.total_by_category(expenses)
+    total = reports.grand_total(expenses)
+
+    formatter.print_summary(totals, total)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="cli.py",
+        description="Expense Tracker — track your spending from the command line.",
+    )
+
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
+    subparsers.required = True
+
+    # --- add subcommand ---
+    add_parser = subparsers.add_parser("add", help="Add a new expense")
+    add_parser.add_argument(
+        "amount",
+        help="Expense amount in dollars (e.g. 12.50)",
+    )
+    add_parser.add_argument(
+        "--category",
+        default=None,
+        metavar="CATEGORY",
+        help="Expense category (default: general)",
+    )
+    add_parser.add_argument(
+        "--date",
+        default=None,
+        type=parse_date,
+        metavar="YYYY-MM-DD",
+        help="Expense date (default: today)",
+    )
+    add_parser.add_argument(
+        "--desc",
+        default=None,
+        metavar="TEXT",
+        help="Short description of the expense",
+    )
+
+    # --- list subcommand ---
+    list_parser = subparsers.add_parser("list", help="List expenses")
+    list_parser.add_argument(
+        "--category",
+        default=None,
+        metavar="CATEGORY",
+        help="Filter by category",
+    )
+    list_parser.add_argument(
+        "--from",
+        dest="from_date",
+        default=None,
+        type=parse_date,
+        metavar="YYYY-MM-DD",
+        help="Show expenses on or after this date",
+    )
+    list_parser.add_argument(
+        "--to",
+        dest="to_date",
+        default=None,
+        type=parse_date,
+        metavar="YYYY-MM-DD",
+        help="Show expenses on or before this date",
+    )
+    list_parser.add_argument(
+        "--sort",
+        default="id",
+        choices=["id", "date", "amount", "category"],
+        metavar="FIELD",
+        help="Sort by field: id, date, amount, or category (default: id)",
+    )
+
+    # --- summary subcommand ---
+    summary_parser = subparsers.add_parser("summary", help="Show expense summary by category")
+    summary_parser.add_argument(
+        "--from",
+        dest="from_date",
+        default=None,
+        type=parse_date,
+        metavar="YYYY-MM-DD",
+        help="Include expenses on or after this date",
+    )
+    summary_parser.add_argument(
+        "--to",
+        dest="to_date",
+        default=None,
+        type=parse_date,
+        metavar="YYYY-MM-DD",
+        help="Include expenses on or before this date",
+    )
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    storage = StorageBackend(DATA_FILE)
+
+    if args.command == "add":
+        cmd_add(args, storage)
+    elif args.command == "list":
+        cmd_list(args, storage)
+    elif args.command == "summary":
+        cmd_summary(args, storage)
+    else:
+        parser.print_help()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
+```

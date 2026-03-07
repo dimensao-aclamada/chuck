@@ -1,0 +1,7 @@
+All three files are implemented:
+
+**`storage.py`** — `save()` serializes contacts to JSON, `load()` deserializes from JSON (returns `[]` if file missing).
+
+**`search.py`** — `search_by_name()` does case-insensitive partial match on name; `search_by_tag()` does case-insensitive exact match on any tag; `search_any()` matches name, email, or any tag with no duplicates.
+
+**`cli.py`** — five subcommands via argparse: `add`, `list`, `search`, `tag`, `delete`, all delegating to `StorageBackend`, `search_mod`, and `formatter`.

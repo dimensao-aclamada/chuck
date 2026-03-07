@@ -1,0 +1,36 @@
+# ST8 - Auto-generated .gitignore
+# ST8 metadata and snapshots
+.st8/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Claude Code
+.claude/

@@ -1,0 +1,44 @@
+[2026-03-05 11:38:03] claude: 2.1.69 (Claude Code)
+[2026-03-05 11:38:03] chuck : chuck 1.0.0
+[2026-03-05 11:38:03] model : claude-sonnet-4-6
+[2026-03-05 11:38:03] logs  : /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_benchmark_logs/20260305_113803
+[2026-03-05 11:38:03] ===== PHASE 0: Skipped (--skip-detect) =====
+[2026-03-05 11:38:03] ===== PHASE 1: without Chuck =====
+[2026-03-05 11:38:03] >>> START task=01-task-manager chuck=no
+[2026-03-05 11:38:03]   Running claude on: storage.py filters.py cli.py
+[2026-03-05 11:39:03]   VERIFY: PASS (59s)
+[2026-03-05 11:39:03] <<< DONE task=01-task-manager chuck=no verify=1 cost=$
+[2026-03-05 11:39:03] >>> START task=02-expense-tracker chuck=no
+[2026-03-05 11:39:03]   Running claude on: storage.py filters.py reports.py cli.py
+[2026-03-05 11:39:56]   VERIFY: PASS (53s)
+[2026-03-05 11:39:56] <<< DONE task=02-expense-tracker chuck=no verify=1 cost=$
+[2026-03-05 11:39:56] >>> START task=03-contact-book chuck=no
+[2026-03-05 11:39:56]   Running claude on: storage.py search.py cli.py
+[2026-03-05 11:40:48]   VERIFY: PASS (51s)
+[2026-03-05 11:40:48] <<< DONE task=03-contact-book chuck=no verify=1 cost=$
+[2026-03-05 11:40:48] >>> START task=04-book-log chuck=no
+[2026-03-05 11:40:48]   Running claude on: storage.py filters.py cli.py
+[2026-03-05 11:41:37]   VERIFY: PASS (49s)
+[2026-03-05 11:41:37] <<< DONE task=04-book-log chuck=no verify=1 cost=$
+[2026-03-05 11:41:37] ===== PHASE 2: with Chuck =====
+[2026-03-05 11:41:37] >>> START task=01-task-manager chuck=yes
+[2026-03-05 11:41:37]   Chuck context:    20448 words
+[2026-03-05 11:41:37]   Running claude on: storage.py filters.py cli.py
+[2026-03-05 11:42:14]   VERIFY: PASS (37s)
+[2026-03-05 11:42:14] <<< DONE task=01-task-manager chuck=yes verify=1 cost=$
+[2026-03-05 11:42:14] >>> START task=02-expense-tracker chuck=yes
+[2026-03-05 11:42:14]   Chuck context:    20565 words
+[2026-03-05 11:42:14]   Running claude on: storage.py filters.py reports.py cli.py
+[2026-03-05 11:42:19]   VERIFY: FAIL (5s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_benchmark_logs/20260305_113803/02-expense-tracker_chuck_yes_verify.txt
+[2026-03-05 11:42:19] <<< DONE task=02-expense-tracker chuck=yes verify=0 cost=$
+[2026-03-05 11:42:19] >>> START task=03-contact-book chuck=yes
+[2026-03-05 11:42:19]   Chuck context:    20434 words
+[2026-03-05 11:42:19]   Running claude on: storage.py search.py cli.py
+[2026-03-05 11:42:21]   VERIFY: FAIL (2s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_benchmark_logs/20260305_113803/03-contact-book_chuck_yes_verify.txt
+[2026-03-05 11:42:21] <<< DONE task=03-contact-book chuck=yes verify=0 cost=$
+[2026-03-05 11:42:21] >>> START task=04-book-log chuck=yes
+[2026-03-05 11:42:21]   Chuck context:    20519 words
+[2026-03-05 11:42:21]   Running claude on: storage.py filters.py cli.py
+[2026-03-05 11:42:23]   VERIFY: FAIL (2s) — see /Users/aimaggie.com/projects/python-tools/chuck/chuck-benchmark/.claude_benchmark_logs/20260305_113803/04-book-log_chuck_yes_verify.txt
+[2026-03-05 11:42:23] <<< DONE task=04-book-log chuck=yes verify=0 cost=$
+[2026-03-05 11:42:23] ===== Benchmark complete =====

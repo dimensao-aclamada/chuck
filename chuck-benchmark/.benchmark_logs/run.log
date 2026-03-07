@@ -1,0 +1,84 @@
+[2026-03-03 20:26:44] ===== PHASE 1: without Chuck =====
+[2026-03-03 20:26:44] >>> START task=01-task-manager chuck=no
+[2026-03-03 20:26:44]   Setting up: 01-task-manager
+[2026-03-03 20:28:18] ===== PHASE 1: without Chuck =====
+[2026-03-03 20:28:18] >>> START task=01-task-manager chuck=no
+[2026-03-03 20:28:18]   Setting up: 01-task-manager
+[2026-03-03 20:36:01] <<< DONE  task=01-task-manager chuck=no
+[2026-03-03 20:36:01] >>> START task=02-expense-tracker chuck=no
+[2026-03-03 20:36:01]   Setting up: 02-expense-tracker
+[2026-03-03 20:42:12] <<< DONE  task=02-expense-tracker chuck=no
+[2026-03-03 20:42:12] >>> START task=03-contact-book chuck=no
+[2026-03-03 20:42:12]   Setting up: 03-contact-book
+[2026-03-03 20:48:31] <<< DONE  task=03-contact-book chuck=no
+[2026-03-03 20:48:31] >>> START task=04-book-log chuck=no
+[2026-03-03 20:48:31]   Setting up: 04-book-log
+[2026-03-03 20:58:34] <<< DONE  task=04-book-log chuck=no
+[2026-03-03 20:58:34] ===== PHASE 2: with Chuck =====
+[2026-03-03 20:58:34] >>> START task=01-task-manager chuck=yes
+[2026-03-03 20:58:34]   Setting up: 01-task-manager
+[2026-03-03 21:03:45] <<< DONE  task=01-task-manager chuck=yes
+[2026-03-03 21:03:45] >>> START task=02-expense-tracker chuck=yes
+[2026-03-03 21:03:45]   Setting up: 02-expense-tracker
+[2026-03-03 21:10:01] <<< DONE  task=02-expense-tracker chuck=yes
+[2026-03-03 21:10:01] >>> START task=03-contact-book chuck=yes
+[2026-03-03 21:10:01]   Setting up: 03-contact-book
+[2026-03-03 21:14:11] <<< DONE  task=03-contact-book chuck=yes
+[2026-03-03 21:14:11] >>> START task=04-book-log chuck=yes
+[2026-03-03 21:14:11]   Setting up: 04-book-log
+[2026-03-03 21:20:22] <<< DONE  task=04-book-log chuck=yes
+[2026-03-03 21:20:22] ===== Benchmark complete =====
+[2026-03-03 22:52:56] ===== PHASE 1: without Chuck =====
+[2026-03-03 22:52:56] >>> START task=01-task-manager chuck=no
+[2026-03-03 22:52:56]   Setting up: 01-task-manager
+[2026-03-03 22:54:20] <<< DONE  task=01-task-manager chuck=no
+[2026-03-03 22:54:20] >>> START task=02-expense-tracker chuck=no
+[2026-03-03 22:54:20]   Setting up: 02-expense-tracker
+[2026-03-03 22:55:28] <<< DONE  task=02-expense-tracker chuck=no
+[2026-03-03 22:55:28] >>> START task=03-contact-book chuck=no
+[2026-03-03 22:55:28]   Setting up: 03-contact-book
+[2026-03-03 22:56:34] <<< DONE  task=03-contact-book chuck=no
+[2026-03-03 22:56:34] >>> START task=04-book-log chuck=no
+[2026-03-03 22:56:34]   Setting up: 04-book-log
+[2026-03-03 22:56:50] <<< DONE  task=04-book-log chuck=no
+[2026-03-03 22:56:50] ===== PHASE 2: with Chuck =====
+[2026-03-03 22:56:50] >>> START task=01-task-manager chuck=yes
+[2026-03-03 22:56:50]   Setting up: 01-task-manager
+[2026-03-03 22:57:08] <<< DONE  task=01-task-manager chuck=yes
+[2026-03-03 22:57:08] >>> START task=02-expense-tracker chuck=yes
+[2026-03-03 22:57:08]   Setting up: 02-expense-tracker
+[2026-03-03 22:57:24] <<< DONE  task=02-expense-tracker chuck=yes
+[2026-03-03 22:57:24] >>> START task=03-contact-book chuck=yes
+[2026-03-03 22:57:24]   Setting up: 03-contact-book
+[2026-03-03 22:57:40] <<< DONE  task=03-contact-book chuck=yes
+[2026-03-03 22:57:40] >>> START task=04-book-log chuck=yes
+[2026-03-03 22:57:40]   Setting up: 04-book-log
+[2026-03-03 22:57:57] <<< DONE  task=04-book-log chuck=yes
+[2026-03-03 22:57:57] ===== Benchmark complete =====
+[2026-03-03 23:29:57] ===== PHASE 1: without Chuck =====
+[2026-03-03 23:29:57] >>> START task=01-task-manager chuck=no
+[2026-03-03 23:29:57]   Setting up: 01-task-manager
+[2026-03-03 23:30:15] <<< DONE  task=01-task-manager chuck=no
+[2026-03-03 23:30:15] >>> START task=02-expense-tracker chuck=no
+[2026-03-03 23:30:15]   Setting up: 02-expense-tracker
+[2026-03-03 23:30:31] <<< DONE  task=02-expense-tracker chuck=no
+[2026-03-03 23:30:31] >>> START task=03-contact-book chuck=no
+[2026-03-03 23:30:31]   Setting up: 03-contact-book
+[2026-03-03 23:30:48] <<< DONE  task=03-contact-book chuck=no
+[2026-03-03 23:30:48] >>> START task=04-book-log chuck=no
+[2026-03-03 23:30:48]   Setting up: 04-book-log
+[2026-03-03 23:31:03] <<< DONE  task=04-book-log chuck=no
+[2026-03-03 23:31:03] ===== PHASE 2: with Chuck =====
+[2026-03-03 23:31:03] >>> START task=01-task-manager chuck=yes
+[2026-03-03 23:31:03]   Setting up: 01-task-manager
+[2026-03-03 23:31:19] <<< DONE  task=01-task-manager chuck=yes
+[2026-03-03 23:31:19] >>> START task=02-expense-tracker chuck=yes
+[2026-03-03 23:31:19]   Setting up: 02-expense-tracker
+[2026-03-03 23:31:35] <<< DONE  task=02-expense-tracker chuck=yes
+[2026-03-03 23:31:35] >>> START task=03-contact-book chuck=yes
+[2026-03-03 23:31:35]   Setting up: 03-contact-book
+[2026-03-03 23:31:52] <<< DONE  task=03-contact-book chuck=yes
+[2026-03-03 23:31:52] >>> START task=04-book-log chuck=yes
+[2026-03-03 23:31:52]   Setting up: 04-book-log
+[2026-03-03 23:32:10] <<< DONE  task=04-book-log chuck=yes
+[2026-03-03 23:32:10] ===== Benchmark complete =====

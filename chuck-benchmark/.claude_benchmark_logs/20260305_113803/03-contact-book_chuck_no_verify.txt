@@ -1,0 +1,9 @@
+=== Resetting data file ===
+=== Running benchmark commands ===
+Added contact #001: Alice Smith
+Added contact #002: Bob Jones
+Added contact #003: Carol Wu
+Added tag 'friend' to #003 Carol Wu
+Deleted contact #002
+
+=== All commands passed ===
